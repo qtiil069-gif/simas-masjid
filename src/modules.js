@@ -11,7 +11,7 @@ const fmt=n=>new Intl.NumberFormat('id-ID',{maximumFractionDigits:3}).format(Num
 const tableNames={zakat_people:'Muzakki & Mustahik',zakat_entries:'Penerimaan & Penyaluran',zakat_receipts:'Penerimaan',zakat_distributions:'Penyaluran',qurban_people:'Shohibul Qurban',qurban_animals:'Hewan Qurban',qurban_shares:'Peserta per Hewan',qurban_cash:'Kas Qurban',qurban_distribution:'Distribusi'};
 const moduleTabs={zakat:['zakat_people','zakat_receipts','zakat_distributions'],qurban:['qurban_people','qurban_animals','qurban_shares','qurban_cash','qurban_distribution']};
 menus.splice(3,0,['zakat','Zakat'],['qurban','Qurban']);menus.push(['laporan','Laporan']);
-function paintNav(){const glyphs=['▦','▣','▤','♡','♧','◇','♙','▥'];$('#nav').innerHTML=menus.map(([id,name],i)=>`<button data-page="${id}"><span class="nav-glyph">${glyphs[i]}</span>${name}</button>`).join('')}
+function paintNav(){$('#nav').innerHTML=menus.map(([id,name])=>`<button data-page="${id}">${name}</button>`).join('')}
 paintNav();
 function ensureModules(){for(const t of extraTables)db[t]??=[];}
 ensureModules();

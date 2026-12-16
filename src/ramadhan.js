@@ -3,11 +3,6 @@
 extraTables.push('ramadhan_records');
 deletable.push('ramadhan_records');
 menus.splice(3, 0, ['ramadhan', 'Ramadhan']);
-paintNav = () => {
-  const glyphs = ['▦', '▣', '▤', '☾', '♡', '♧', '◇', '♙', '▥'];
-  $('#nav').innerHTML = menus.map(([id, name], i) =>
-    `<button data-page="${id}"><span class="nav-glyph">${glyphs[i]}</span>${name}</button>`).join('');
-};
 paintNav();
 
 const ramadhanTypes = {
@@ -109,7 +104,7 @@ renderModulePage = () => {
       + `<section class="panel"><div class="panel-head"><div><h3>${tableNames[section]}</h3><p>Catatan tahun ${yearLabel(season)}</p></div>`
       + (moduleEdit() && !moduleError && section !== 'ramadhan_laporan'
         ? `<button class="primary" data-module-add="ramadhan_records">＋ Tambah data</button>` : '')
-      + `</div><div class="toolbar"><input id="module-search" aria-label="Cari data Ramadhan" placeholder="Cari nama, kegiatan, atau keterangan…"><button class="secondary" id="module-xlsx">Ekspor ▾</button></div><div id="module-list"></div></section>`
+      + `</div><div class="toolbar"><input id="module-search" aria-label="Cari data Ramadhan" placeholder="Cari nama, kegiatan, atau keterangan…"><button class="secondary" id="module-xlsx">Ekspor ▾</button>${section!=='ramadhan_laporan'?`<button class="secondary" id="ramadhan-template">↓ Download Template</button>${moduleEdit()&&!moduleError?'<button class="secondary" id="ramadhan-import">↑ Import Excel</button>':''}`:''}</div><div id="module-list"></div></section>`
       + '<div class="note">Infaq Ramadhan dicatat terpisah dari kas umum dan dana zakat. Gunakan Edit untuk koreksi atau Hapus untuk menghapus catatan yang tidak digunakan lagi.</div>');
 };
 
@@ -181,4 +176,129 @@ chooseExport = () => {
     $('#ui-dialog').close();
   };
   $('#ramadhan-pdf').onclick = () => { $('#ui-dialog').close(); printDocument(title, plainTable(matrix)); };
+};
+
+// Download Template + Import Excel per tab Ramadhan (selain Laporan).
+const ramadhanHeaders = {
+  jadwal: ['Tahun', 'Tanggal', 'Kegiatan', 'Petugas', 'Tema / Judul', 'Catatan'],
+  takjil: ['Tahun', 'Tanggal', 'Donatur', 'Menu', 'Jumlah porsi', 'Anggaran (Rp)', 'Catatan'],
+  infaq: ['Tahun', 'Tanggal', 'Jenis', 'Sumber / Keperluan', 'Nominal (Rp)', 'Catatan'],
+  itikaf: ['Tahun', 'Tanggal', 'Nama peserta / Kelompok', 'Kegiatan', 'Jumlah orang', 'Konsumsi (Rp)', 'Catatan']
+};
+const ramadhanDropdowns = {
+  jadwal: [{ range: 'C2:C1001', values: ['Tarawih', 'Kultum / Ceramah', 'Tadarus', 'Buka Bersama', 'Sahur', 'Shalat Idul Fitri', 'Lainnya'] }],
+  takjil: [],
+  infaq: [{ range: 'C2:C1001', values: ['Pemasukan', 'Pengeluaran'] }],
+  itikaf: [{ range: 'D2:D1001', values: ["I'tikaf", 'Sahur', 'Qiyamul Lail', 'Lainnya'] }]
+};
+function downloadRamadhanTemplate() {
+  const type = ramadhanTypes[section];
+  if (!type) return;
+  downloadBlob(SimasExport.xlsx([
+    { name: 'Data', rows: [ramadhanHeaders[type]], validations: ramadhanDropdowns[type] },
+    { name: 'Petunjuk', rows: [['Kolom', 'Ketentuan'],
+      ['Tahun', 'Tahun kegiatan Masehi, contoh ' + season + '. Wajib diisi.'],
+      ['Tanggal', 'Tanggal Excel atau YYYY-MM-DD; teks DD-MM-YY juga diterima. Wajib diisi.'],
+      ['Dropdown', 'Kolom Kegiatan/Jenis: klik selnya lalu pilih dari dropdown (baris 2–1001). Jangan mengubah nama kolom.'],
+      ['Jumlah & Nominal', 'Angka saja tanpa titik ribuan. Infaq: nominal wajib lebih dari 0. Takjil/i’tikaf: jumlah wajib lebih dari 0, anggaran/konsumsi boleh 0.'],
+      ['Impor', 'Maksimal 1000 baris / 2 MB. Baris yang sama persis dengan data yang sudah ada tidak digandakan.']]}
+  ]), 'Template-' + section + '.xlsx');
+}
+function parseRamadhanRows(matrix, type, date1904 = false) {
+  const headers = ramadhanHeaders[type], records = [], errors = [], duplicates = [], seen = new Map();
+  const str = v => String(v ?? '').trim();
+  if (JSON.stringify((matrix[0] || []).map(str)) !== JSON.stringify(headers))
+    return { records, errors: ['Kolom tidak sesuai. Unduh template dari menu ini.'], duplicates };
+  if (matrix.length > 1001) return { records, errors: ['Maksimal 1000 baris.'], duplicates };
+  matrix.slice(1).forEach((a, i) => {
+    if (a.every(v => !str(v))) return;
+    try {
+      if (a.slice(headers.length).some(v => str(v))) throw Error('Ada kolom tambahan.');
+      const d = { record_type: type, year: Number(a[0]), occurred_on: flowDate(a[1], date1904),
+        category: '', person_name: '', title: '', quantity: 0, amount: 0, kind: null, notes: '' };
+      if (type === 'jadwal') Object.assign(d, { category: str(a[2]), person_name: str(a[3]), title: str(a[4]), notes: str(a[5]) });
+      if (type === 'takjil') Object.assign(d, { person_name: str(a[2]), title: str(a[3]), quantity: Number(a[4]), amount: Number(a[5] || 0), notes: str(a[6]) });
+      if (type === 'infaq') Object.assign(d, { kind: str(a[2]).toLowerCase() === 'pemasukan' ? 'income' : str(a[2]).toLowerCase() === 'pengeluaran' ? 'expense' : '', title: str(a[3]), amount: Number(a[4]), notes: str(a[5]) });
+      if (type === 'itikaf') Object.assign(d, { person_name: str(a[2]), category: str(a[3]), quantity: Number(a[4]), amount: Number(a[5] || 0), notes: str(a[6]) });
+      if (!Number.isInteger(d.year) || d.year < 2000 || d.year > 2200) throw Error('Tahun tidak valid.');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d.occurred_on) || new Date(d.occurred_on).toISOString().slice(0, 10) !== d.occurred_on) throw Error('Tanggal tidak valid.');
+      const dropdown = ramadhanDropdowns[type][0];
+      if (dropdown && !dropdown.values.includes(type === 'infaq' ? (d.kind === 'income' ? 'Pemasukan' : d.kind === 'expense' ? 'Pengeluaran' : '') : d.category))
+        throw Error('Pilihan dropdown tidak valid: ' + dropdown.values.join(', ') + '.');
+      if ((type === 'jadwal' || type === 'takjil' || type === 'itikaf') && d.person_name.length < 2) throw Error('Nama wajib diisi (minimal 2 karakter).');
+      if ((type === 'takjil' || type === 'infaq') && !d.title) throw Error(type === 'takjil' ? 'Menu wajib diisi.' : 'Sumber / Keperluan wajib diisi.');
+      if (!Number.isFinite(d.quantity) || !Number.isFinite(d.amount) || d.amount < 0) throw Error('Jumlah/nominal tidak valid.');
+      if (type === 'infaq' && !(d.amount > 0)) throw Error('Nominal infaq wajib lebih dari nol.');
+      if ((type === 'takjil' || type === 'itikaf') && (!Number.isInteger(d.quantity) || d.quantity < 1)) throw Error('Jumlah wajib bilangan bulat minimal 1.');
+      if (d.notes.length > 1000) throw Error('Catatan maksimal 1000 karakter.');
+      const key = JSON.stringify(d);
+      if (seen.has(key)) duplicates.push({ row: i + 2, firstRow: seen.get(key) });
+      else seen.set(key, i + 2);
+      records.push(d);
+    } catch (err) { errors.push('Baris ' + (i + 2) + ': ' + err.message); }
+  });
+  if (!records.length && !errors.length) errors.push('Belum ada data.');
+  return { records, errors, duplicates };
+}
+function openRamadhanImport() {
+  const type = ramadhanTypes[section];
+  if (!type || !moduleEdit() || moduleError) return;
+  const tab = section;
+  uiDialog('Import Excel · ' + tableNames[tab],
+    '<p>Gunakan template menu ini. Semua baris diperiksa sebelum disimpan; data yang sama persis tidak digandakan.</p><label>Berkas Excel (.xlsx)<input id="ramadhan-file" type="file" accept=".xlsx"></label><div id="ramadhan-preview"></div><p id="ramadhan-error" role="alert" class="error-text"></p><div class="action-buttons"><button class="primary" id="ramadhan-save" disabled>Simpan hasil impor</button><button class="secondary" id="ramadhan-cancel">Batal / perbaiki berkas</button></div>');
+  let ready = [], hasErrors = true, saving = false;
+  const file = $('#ramadhan-file'), button = $('#ramadhan-save'), error = $('#ramadhan-error');
+  $('#ramadhan-cancel').onclick = () => { if (!saving) $('#ui-dialog').close(); };
+  file.onchange = async () => {
+    button.disabled = true; ready = []; hasErrors = true; error.textContent = ''; $('#ramadhan-preview').innerHTML = '';
+    try {
+      const f = file.files[0]; if (!f) return;
+      if (f.size > 2 * 1024 * 1024 || !/\.xlsx$/i.test(f.name)) throw Error('Gunakan .xlsx maksimal 2 MB.');
+      const book = XLSX.read(await f.arrayBuffer(), { type: 'array', sheetRows: 1002, cellFormula: true });
+      const sheet = book.Sheets.Data; if (!sheet) throw Error('Sheet Data tidak ditemukan.');
+      if (Object.entries(sheet).some(([k, v]) => !k.startsWith('!') && v.f)) throw Error('Gunakan nilai langsung tanpa formula.');
+      const result = parseRamadhanRows(
+        XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true, blankrows: true }),
+        type, !!book.Workbook?.WBProps?.date1904);
+      ready = result.records; hasErrors = !!result.errors.length;
+      error.textContent = result.errors.join('\n');
+      $('#ramadhan-preview').innerHTML = '<p>' + ready.length + ' baris valid · ' + result.duplicates.length +
+        ' baris duplikat dalam berkas (disimpan satu kali). Pratinjau maksimal 20 baris.</p>' +
+        plainTable(reportRows(tab, ready.slice(0, 20)));
+      button.disabled = hasErrors || !ready.length;
+    } catch (err) { error.textContent = err.message; }
+  };
+  button.onclick = async () => {
+    if (saving || hasErrors || !ready.length) return;
+    saving = true; button.disabled = true; file.disabled = true;
+    try {
+      const keyOf = r => JSON.stringify([r.record_type, r.year, r.occurred_on, r.category || '', r.person_name || '',
+        r.title || '', Number(r.quantity || 0), Number(r.amount || 0), r.kind || null, r.notes || '']);
+      const existing = new Set((db.ramadhan_records || []).map(keyOf));
+      const fresh = [], seenKeys = new Set();
+      for (const r of ready) {
+        const k = keyOf(r);
+        if (existing.has(k) || seenKeys.has(k)) continue;
+        seenKeys.add(k); fresh.push({ ...r, mosque_id: mosque.id });
+      }
+      for (let i = 0; i < fresh.length; i += 100)
+        await api('/rest/v1/ramadhan_records', { method: 'POST', headers: { Prefer: 'return=representation' },
+          body: JSON.stringify(fresh.slice(i, i + 100)) });
+      await loadModules();
+      $('#ui-dialog').close(); render();
+      toast('✓ ' + fresh.length + ' data Ramadhan baru disimpan · ' + (ready.length - fresh.length) + ' duplikat tidak ditambahkan');
+    } catch (err) {
+      error.textContent = /ramadhan_records|schema cache|does not exist/i.test(err.message)
+        ? 'Pembaruan database Ramadhan belum dipasang. Administrator perlu menjalankan migrasi 20261216_ramadhan.sql di Supabase.'
+        : err.message;
+      file.disabled = false; ready = []; hasErrors = true;
+    } finally { saving = false; }
+  };
+}
+const ramadhanRender = render;
+render = () => {
+  ramadhanRender();
+  if (page !== 'ramadhan') return;
+  $('#ramadhan-template')?.addEventListener('click', downloadRamadhanTemplate);
+  $('#ramadhan-import')?.addEventListener('click', openRamadhanImport);
 };

@@ -2,7 +2,7 @@ const {app}=require('./production.cjs');const assert=require('assert/strict');
 (async()=>{const a=app();await a.login();const api=a.w.testApi,doc=a.w.document,year=new Date().getFullYear();
 // Menu Ramadhan tepat di kiri Zakat
 const nav=[...doc.querySelectorAll('#nav button')].map(b=>b.textContent.trim());
-assert.deepEqual(nav.map(s=>s.slice(1)),['Dashboard','Keuangan','Kegiatan','Ramadhan','Zakat','Qurban','Inventaris','Pengurus','Laporan'],nav.join('|'));
+assert.deepEqual(nav,['Dashboard','Keuangan','Kegiatan','Ramadhan','Zakat','Qurban','Inventaris','Pengurus','Laporan'],nav.join('|'));
 api.state.db.ramadhan_records.push(
  {id:'r1',year,record_type:'jadwal',category:'Tarawih',occurred_on:year+'-03-01',person_name:'Ust. Ahmad',title:'',quantity:0,amount:0,kind:null,notes:''},
  {id:'r2',year,record_type:'takjil',category:'',occurred_on:year+'-03-01',person_name:'Hamba Allah',title:'Nasi kotak',quantity:100,amount:1500000,kind:null,notes:''},
@@ -32,6 +32,23 @@ const call=a.calls.find(c=>c.url.includes('/rest/v1/ramadhan_records')&&c.opts.m
 assert(call,'POST ramadhan_records tidak ditemukan');
 const body=JSON.parse(call.opts.body);
 assert.equal(body.record_type,'infaq');assert.equal(body.kind,'income');assert.equal(body.amount,750000);assert.equal(body.year,year);
+// Template + import di tiap tab (selain laporan), dropdown template infaq
+for(const tab of ['ramadhan_jadwal','ramadhan_takjil','ramadhan_infaq','ramadhan_itikaf']){
+ api.setSection(tab);
+ assert(doc.querySelector('#ramadhan-template'),tab+' tanpa tombol template');
+ assert(doc.querySelector('#ramadhan-import'),tab+' tanpa tombol import');
+}
+api.setSection('ramadhan_laporan');
+assert(!doc.querySelector('#ramadhan-template')&&!doc.querySelector('#ramadhan-import'));
+let specs;a.w.SimasExport.xlsx=s=>{specs=JSON.parse(JSON.stringify(s));return null};
+a.w.URL.createObjectURL=()=>'blob:test';a.w.URL.revokeObjectURL=()=>{};a.w.HTMLAnchorElement.prototype.click=()=>{};
+api.setSection('ramadhan_infaq');api.downloadRamadhanTemplate();
+assert.deepEqual(specs[0].rows[0],['Tahun','Tanggal','Jenis','Sumber / Keperluan','Nominal (Rp)','Catatan']);
+assert.deepEqual(specs[0].validations[0].values,['Pemasukan','Pengeluaran']);
+assert.equal(specs[0].validations[0].range,'C2:C1001');
+const parsed=api.parseRamadhanRows([specs[0].rows[0],[year,year+'-03-01','Pemasukan','Infaq Jumat',100000,''],[year,year+'-03-01','Pemasukan','Infaq Jumat',100000,'']],'infaq');
+assert.equal(parsed.errors.length,0,parsed.errors.join(';'));assert.equal(parsed.records[0].kind,'income');assert.equal(parsed.duplicates.length,1);
+assert(api.parseRamadhanRows([specs[0].rows[0],[year,year+'-03-01','Lainnya','X',1000,'']],'infaq').errors.length);
 // Menu lain tidak rusak
 api.setPage('zakat');
 assert.deepEqual([...doc.querySelectorAll('[data-tab]')].map(b=>b.textContent),['Muzakki & Mustahik','Penerimaan','Penyaluran']);
