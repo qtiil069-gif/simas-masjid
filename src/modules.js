@@ -1,7 +1,7 @@
 // Zakat, qurban, and reporting modules; all live requests remain RLS-scoped.
 const extraTables=['zakat_people','zakat_entries','qurban_people','qurban_animals','qurban_shares','qurban_cash','qurban_distribution'];
-const asnaf=['fakir','miskin','amil','mualaf','riqab','gharim','fisabilillah','ibnu_sabil'];
-const labelAsnaf={fakir:'Fakir',miskin:'Miskin',amil:'Amil',mualaf:'Mualaf',riqab:'Riqab',gharim:'Gharim',fisabilillah:'Fisabilillah',ibnu_sabil:'Ibnu sabil'};
+const asnaf=['fakir_miskin','amil','mualaf','riqab','gharim','fisabilillah','ibnu_sabil'];
+const labelAsnaf={fakir_miskin:'Fakir Miskin',fakir:'Fakir Miskin',miskin:'Fakir Miskin',amil:'Amil',mualaf:'Mualaf',riqab:'Riqab',gharim:'Gharim',fisabilillah:'Fisabilillah',ibnu_sabil:'Ibnu sabil'};
 let season=new Date().getFullYear(),section='zakat_people',moduleError='',syncBusy=false,lastSync=null;
 const allowedModule=()=>['admin','bendahara','takmir'].includes(role);
 const moduleEdit=()=>['admin','bendahara'].includes(role);

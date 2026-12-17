@@ -1,6 +1,6 @@
 const {app}=require('./production.cjs');const assert=require('assert/strict');
 (async()=>{const a=app();await a.login();const api=a.w.testApi,doc=a.w.document;api.setPage('zakat');api.setSection('zakat_distributions');
-const row=['2026-03-19','Nama <uji>','Krajan','','','Fakir','Zakat fitrah',3,0,''];let matrix=[api.flowHeaders(true),row,row,row];
+const row=['2026-03-19','Nama <uji>','Krajan','','','Fakir Miskin','Zakat fitrah',3,0,''];let matrix=[api.flowHeaders(true),row,row,row];
 let result=api.parseFlowRows(matrix,true);assert.equal(result.records.length,3);assert.equal(result.errors.length,0);assert.deepEqual(JSON.parse(JSON.stringify(result.duplicates)).map(d=>[d.row,d.firstRow]),[[3,2],[4,2]]);assert.equal(new Set(result.records.map(r=>r.id)).size,3);
 api.openZakatImport();a.w.XLSX={read:()=>({Sheets:{Data:{}}}),utils:{sheet_to_json:()=>matrix}};
 const file=doc.querySelector('#flow-file'),save=doc.querySelector('#flow-save');Object.defineProperty(file,'files',{value:[{name:'test.xlsx',size:100,arrayBuffer:async()=>new ArrayBuffer(0)}]});
