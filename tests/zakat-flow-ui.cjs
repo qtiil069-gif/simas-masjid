@@ -12,4 +12,8 @@ let people=api.parseZakatRows([['Nama Lengkap','Jenis Jamaah','Desa/Dusun','RW/R
 assert.equal(people.errors.length,0,people.errors.join(';'));assert.equal(people.records[0].asnaf,'fakir_miskin');assert.equal(people.records[0].village,'Margomulyo');
 people=api.parseZakatRows([['Nama Lengkap','Jenis Jamaah','Asnaf','Nama RT','Anggota Keluarga','Telepon','Alamat'],['Penerima Lama','mustahik','miskin','Pak RT',3,'','Krajan']],'zakat_people');
 assert.equal(people.errors.length,0,people.errors.join(';'));assert.equal(people.records[0].asnaf,'fakir_miskin');
+const pivotSourceRows=api.reportRows('zakat_entries',[{occurred_on:'2026-03-19',direction:'distribution',zakat_type:'fitrah',rice_kg:3,amount:0,asnaf:'fakir_miskin',party_name:'A',village:'Krajan'},{occurred_on:'2026-03-19',direction:'distribution',zakat_type:'fitrah',rice_kg:3,amount:0,asnaf:'fisabilillah',party_name:'B',village:'Krajan'}]);
+assert(pivotSourceRows[0].includes('Kategori Asnab'));
+const pivotAsnaf=api.pivotMatrix(pivotSourceRows,pivotSourceRows[0].indexOf('Kategori Asnab'),[{index:pivotSourceRows[0].indexOf('Fitrah (kg)'),label:'Total fitrah (kg)'}]);
+assert.deepEqual(JSON.parse(JSON.stringify(pivotAsnaf.slice(1))),[['Fakir Miskin',1,3],['Fisabilillah',1,3],['TOTAL',2,6]]);
 a.close();console.log('PASS: split tabs, unit switching, combined payload, filters, annual allocation and template validation.');})().catch(e=>{console.error(e);process.exitCode=1});
