@@ -8,4 +8,8 @@ let parsed=api.parseFlowRows([api.flowHeaders(true),['2026-11-12','Penerima','Kr
 for(const [rw,rt] of [['',''],['','Pak RT'],['01/02','']]){for(const day of ['19-03-26','19/03/2026','2026-03-19',46100]){const v=api.parseFlowRows([api.flowHeaders(true),[day,'Penerima','Krajan',rw,rt,'','Zakat fitrah',3,0,'']],true);assert.equal(v.errors.length,0,v.errors.join(';'));assert.equal(v.records[0].occurred_on,'2026-03-19');}}
 for(const day of ['', '31-02-26']){assert(api.parseFlowRows([api.flowHeaders(true),[day,'Penerima','Krajan','','','Zakat fitrah',3,0,'']],true).errors.length);}
 assert(api.parseFlowRows([api.flowHeaders(true),['2026-03-19','Penerima','Krajan','x'.repeat(51),'','','fitrah',3,0,'']],true).errors.length);
+let people=api.parseZakatRows([['Nama Lengkap','Jenis Jamaah','Desa/Dusun','RW/RT','Nama RT','Asnaf'],['Penerima Baru','mustahik','Margomulyo','001/005','Mat Sholeh','Fakir Miskin']],'zakat_people');
+assert.equal(people.errors.length,0,people.errors.join(';'));assert.equal(people.records[0].asnaf,'fakir_miskin');assert.equal(people.records[0].village,'Margomulyo');
+people=api.parseZakatRows([['Nama Lengkap','Jenis Jamaah','Asnaf','Nama RT','Anggota Keluarga','Telepon','Alamat'],['Penerima Lama','mustahik','miskin','Pak RT',3,'','Krajan']],'zakat_people');
+assert.equal(people.errors.length,0,people.errors.join(';'));assert.equal(people.records[0].asnaf,'fakir_miskin');
 a.close();console.log('PASS: split tabs, unit switching, combined payload, filters, annual allocation and template validation.');})().catch(e=>{console.error(e);process.exitCode=1});
