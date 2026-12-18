@@ -237,20 +237,24 @@ chooseExport = () => {
   };
   $('#minutes-pdf').onclick = () => {
     $('#ui-dialog').close();
-    const section = (label, text) => (text || '').trim()
-      ? `<h4 style="margin:14px 0 4px">${label}</h4>` + String(text).split(/\n+/).map(line => line.trim()).filter(Boolean)
-        .map(line => `<p style="margin:2px 0 2px 18px;text-indent:-18px">${esc(line)}</p>`).join('')
-      : '';
-    const body = rows.map((r, i) => `<article style="margin:0 0 28px;page-break-inside:avoid">
-      <h3 style="margin:0 0 6px">${i + 1}. ${esc(r.title)}</h3>
-      <p style="margin:2px 0"><strong>Tanggal:</strong> ${esc(date(r.meeting_date))}</p>
-      ${r.leader ? `<p style="margin:2px 0"><strong>Pimpinan rapat:</strong> ${esc(r.leader)}</p>` : ''}
-      ${r.attendees ? `<p style="margin:2px 0"><strong>Peserta:</strong> ${esc(r.attendees)}</p>` : ''}
-      ${section('Agenda', r.agenda)}
-      ${section('Hasil pembahasan', r.discussion)}
-      ${section('Keputusan', r.decisions)}
-      ${section('Tindak lanjut', r.follow_up)}
-    </article>`).join('') || '<p>Belum ada notulensi.</p>';
+    const cell = text => String(text ?? '').split(/\n+/).map(line => line.trim()).filter(Boolean)
+      .map(line => esc(line)).join('<br>') || '—';
+    const head = ['No.', 'Tanggal', 'Judul rapat', 'Pimpinan', 'Peserta', 'Agenda', 'Hasil pembahasan', 'Keputusan', 'Tindak lanjut'];
+    const widths = [4, 9, 12, 8, 8, 14, 20, 15, 10];
+    const body = `<div class="table-wrap"><table style="width:100%;table-layout:fixed;font-size:11px">
+      <colgroup>${widths.map(w => `<col style="width:${w}%">`).join('')}</colgroup>
+      <thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((r, i) => `<tr>
+        <td style="text-align:center;vertical-align:top">${i + 1}</td>
+        <td style="vertical-align:top">${esc(r.meeting_date)}</td>
+        <td style="vertical-align:top">${cell(r.title)}</td>
+        <td style="vertical-align:top">${cell(r.leader)}</td>
+        <td style="vertical-align:top">${cell(r.attendees)}</td>
+        <td style="vertical-align:top">${cell(r.agenda)}</td>
+        <td style="vertical-align:top">${cell(r.discussion)}</td>
+        <td style="vertical-align:top">${cell(r.decisions)}</td>
+        <td style="vertical-align:top">${cell(r.follow_up)}</td>
+      </tr>`).join('') || '<tr><td colspan="9" class="empty">Belum ada notulensi.</td></tr>'}</tbody></table></div>`;
     printDocument(title, body);
   };
 };
