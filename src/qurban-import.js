@@ -1,7 +1,7 @@
-function numberedExportMatrix(matrix){
+function numberedExportMatrix(matrix,start=0){
  if(!matrix?.length)return matrix;
  if(matrix[0][0]==='No.')return matrix;
- let n=0;return [['No.',...matrix[0]],...matrix.slice(1).map(row=>[/^(TOTAL|SUBTOTAL|SALDO)(\b|\s)/i.test(String(row[0]))?'':++n,...row])]
+ let n=start;return [['No.',...matrix[0]],...matrix.slice(1).map(row=>[/^(TOTAL|SUBTOTAL|SALDO)(\b|\s)/i.test(String(row[0]))?'':++n,...row])]
 }
 const printWithoutNumbers=printDocument;
 printDocument=(title,body)=>{
