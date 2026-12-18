@@ -238,7 +238,7 @@ chooseExport = () => {
   $('#minutes-pdf').onclick = () => {
     $('#ui-dialog').close();
     const cell = text => String(text ?? '').split(/\n+/).map(line => line.trim()).filter(Boolean)
-      .map(line => esc(line)).join('<br>') || '—';
+      .map(line => `<div style="text-align:justify;padding-left:1.5em;text-indent:-1.5em;margin-bottom:7px">${esc(line)}</div>`).join('') || '—';
     const head = ['No.', 'Tanggal', 'Judul rapat', 'Pimpinan', 'Peserta', 'Agenda', 'Hasil pembahasan', 'Keputusan', 'Tindak lanjut'];
     const widths = [4, 9, 12, 8, 8, 14, 20, 15, 10];
     const body = `<div class="table-wrap"><table style="width:100%;table-layout:fixed;font-size:11px">
