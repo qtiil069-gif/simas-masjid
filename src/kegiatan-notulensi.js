@@ -235,7 +235,24 @@ chooseExport = () => {
       'SIMAS-notulensi-rapat.xlsx');
     $('#ui-dialog').close();
   };
-  $('#minutes-pdf').onclick = () => { $('#ui-dialog').close(); printDocument(title, plainTable(matrix)); };
+  $('#minutes-pdf').onclick = () => {
+    $('#ui-dialog').close();
+    const section = (label, text) => (text || '').trim()
+      ? `<h4 style="margin:14px 0 4px">${label}</h4>` + String(text).split(/\n+/).map(line => line.trim()).filter(Boolean)
+        .map(line => `<p style="margin:2px 0 2px 18px;text-indent:-18px">${esc(line)}</p>`).join('')
+      : '';
+    const body = rows.map((r, i) => `<article style="margin:0 0 28px;page-break-inside:avoid">
+      <h3 style="margin:0 0 6px">${i + 1}. ${esc(r.title)}</h3>
+      <p style="margin:2px 0"><strong>Tanggal:</strong> ${esc(date(r.meeting_date))}</p>
+      ${r.leader ? `<p style="margin:2px 0"><strong>Pimpinan rapat:</strong> ${esc(r.leader)}</p>` : ''}
+      ${r.attendees ? `<p style="margin:2px 0"><strong>Peserta:</strong> ${esc(r.attendees)}</p>` : ''}
+      ${section('Agenda', r.agenda)}
+      ${section('Hasil pembahasan', r.discussion)}
+      ${section('Keputusan', r.decisions)}
+      ${section('Tindak lanjut', r.follow_up)}
+    </article>`).join('') || '<p>Belum ada notulensi.</p>';
+    printDocument(title, body);
+  };
 };
 
 // Pasang tombol-tombol halaman Kegiatan & Notulensi setelah render.
