@@ -238,10 +238,10 @@ chooseExport = () => {
   $('#minutes-pdf').onclick = () => {
     $('#ui-dialog').close();
     const cell = text => String(text ?? '').split(/\n+/).map(line => line.trim()).filter(Boolean)
-      .map(line => `<div style="text-align:justify;padding-left:1.5em;text-indent:-1.5em;margin-bottom:7px">${esc(line)}</div>`).join('') || '—';
+      .map(line => `<div style="text-align:left;hyphens:auto;padding-left:1.3em;text-indent:-1.3em;margin-bottom:6px;line-height:1.4">${esc(line)}</div>`).join('') || '—';
     const head = ['No.', 'Tanggal', 'Judul rapat', 'Pimpinan', 'Peserta', 'Agenda', 'Hasil pembahasan', 'Keputusan', 'Tindak lanjut'];
-    const widths = [4, 9, 12, 8, 8, 14, 20, 15, 10];
-    const body = `<div class="table-wrap"><table style="width:100%;table-layout:fixed;font-size:11px">
+    const widths = [3, 8, 10, 9, 11, 13, 20, 15, 11];
+    const body = `<style>@media print{@page{size:A4 landscape;margin:12mm}}</style><div class="table-wrap"><table style="width:100%;table-layout:fixed;font-size:10.5px;line-height:1.4">
       <colgroup>${widths.map(w => `<col style="width:${w}%">`).join('')}</colgroup>
       <thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
       <tbody>${rows.map((r, i) => `<tr>
