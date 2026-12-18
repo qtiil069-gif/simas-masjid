@@ -49,6 +49,11 @@ assert.equal(specs[0].validations[0].range,'C2:C1001');
 const parsed=api.parseRamadhanRows([specs[0].rows[0],[year,year+'-03-01','Pemasukan','Infaq Jumat',100000,''],[year,year+'-03-01','Pemasukan','Infaq Jumat',100000,'']],'infaq');
 assert.equal(parsed.errors.length,0,parsed.errors.join(';'));assert.equal(parsed.records[0].kind,'income');assert.equal(parsed.duplicates.length,1);
 assert(api.parseRamadhanRows([specs[0].rows[0],[year,year+'-03-01','Lainnya','X',1000,'']],'infaq').errors.length);
+// Ekspor pivot Ramadhan memakai data tab aktif
+api.setPage('ramadhan');api.setSection('ramadhan_takjil');api.openPivotExport();
+assert.match(doc.querySelector('#ui-dialog').textContent,/Kelompok: Donatur/);
+assert.doesNotMatch(doc.querySelector('#ui-dialog').textContent,/Kelompok: Data/);
+doc.querySelector('#ui-dialog').close();
 // Menu lain tidak rusak
 api.setPage('zakat');
 assert.deepEqual([...doc.querySelectorAll('[data-tab]')].map(b=>b.textContent),['Muzakki & Mustahik','Penerimaan','Penyaluran']);
