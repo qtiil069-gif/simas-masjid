@@ -2,7 +2,7 @@ const {app}=require('./production.cjs');const assert=require('assert/strict');
 (async()=>{const a=app();await a.login();const api=a.w.testApi,doc=a.w.document,year=new Date().getFullYear();
 // Menu Ramadhan tepat di kiri Zakat
 const nav=[...doc.querySelectorAll('#nav button')].map(b=>b.textContent.trim());
-assert.deepEqual(nav,['Dashboard','Keuangan','Kegiatan','Ramadhan','Zakat','Qurban','Inventaris','Pengurus','Laporan'],nav.join('|'));
+assert.deepEqual(nav,['Dashboard','Keuangan','Kegiatan','Notulensi Rapat','Ramadhan','Zakat','Qurban','Inventaris','Pengurus','Laporan'],nav.join('|'));
 api.state.db.ramadhan_records.push(
  {id:'r1',year,record_type:'jadwal',category:'Tarawih',occurred_on:year+'-03-01',person_name:'Ust. Ahmad',title:'',quantity:0,amount:0,kind:null,notes:''},
  {id:'r2',year,record_type:'takjil',category:'',occurred_on:year+'-03-01',person_name:'Hamba Allah',title:'Nasi kotak',quantity:100,amount:1500000,kind:null,notes:''},
