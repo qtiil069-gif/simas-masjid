@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 const url=(process.env.SUPABASE_URL||'').trim().replace(/\/$/,'');
 const key=(process.env.SUPABASE_PUBLISHABLE_KEY||'').trim();
 if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) {
@@ -10,4 +11,9 @@ const source=files.map(name=>fs.readFileSync(`src/${name}.js`,'utf8')).join('\n'
 const marker='/* SIMAS_DEPLOYMENT */null';
 if(!source.includes(marker))throw Error('Penanda konfigurasi build tidak ditemukan.');
 fs.writeFileSync('dist/app.js',source.replace(marker,()=>JSON.stringify({url,key}).replace(/</g,'\\u003c')));
-console.log('SIMAS production build selesai.');
+const version=crypto.createHash('sha256').update(source).digest('hex').slice(0,10);
+const indexPath='dist/index.html';
+const index=fs.readFileSync(indexPath,'utf8')
+  .replace(/(href|src)="([\w./-]+\.(?:css|js))(?:\?v=[^"]*)?"/g,`$1="$2?v=${version}"`);
+fs.writeFileSync(indexPath,index);
+console.log('SIMAS production build selesai. Versi aset:',version);
