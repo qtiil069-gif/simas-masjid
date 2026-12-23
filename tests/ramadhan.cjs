@@ -16,7 +16,7 @@ assert(doc.querySelector('#main').textContent.includes('Ust. Ahmad'));
 assert(doc.querySelector('#main').textContent.includes('1.500.000')||doc.querySelector('#main').textContent.includes('Rp1.500.000'));
 // Tab takjil + laporan
 api.setSection('ramadhan_takjil');
-assert(doc.querySelector('#module-list').textContent.includes('Nasi kotak'));
+const takjilHtml=doc.querySelector('#module-list').innerHTML;assert(!takjilHtml.includes("TA'MIR")&&takjilHtml.includes('Hamba Allah')&&takjilHtml.includes("NAMA PEMBERI TA'JIL"),takjilHtml.slice(0,400));assert(!takjilHtml.includes('Nasi kotak'),'menu tidak ditampilkan di jadwal takjil');
 api.setSection('ramadhan_laporan');
 const lap=doc.querySelector('#module-list').textContent;
 assert(lap.includes('Saldo infaq Ramadhan'));assert(lap.includes('1.500.000'));

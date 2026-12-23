@@ -45,6 +45,75 @@
       peserta: sum(ramadhanRows('itikaf', y), 'quantity'),
     };
   }
+
+  // Format jadwal ta'jil persis lembar Ta'mir Masjid Sabilillah:
+  // kop + judul + satu baris per hari berisi 3 nama pemberi + KET.
+  const takjilIsBuka = (r) =>
+    /buka\s*bersama/i.test([r.title, r.category, r.person_name, r.notes].join(' '));
+  function takjilSchedule(rows) {
+    const all = ramadhanRows('takjil');
+    const dayNo = new Map();
+    [...new Set(all.map((r) => r.occurred_on))].forEach((d, i) => dayNo.set(d, i + 1));
+    const groups = new Map();
+    [...rows]
+      .sort((a, b) => String(a.occurred_on).localeCompare(String(b.occurred_on)))
+      .forEach((r) => {
+        if (!groups.has(r.occurred_on)) groups.set(r.occurred_on, []);
+        groups.get(r.occurred_on).push(r);
+      });
+    return [...groups.entries()].map(([date, rs]) => {
+      const buka = rs.some(takjilIsBuka);
+      const names = rs
+        .filter((r) => !takjilIsBuka(r))
+        .flatMap((r) => String(r.person_name || '').split(',').map((x) => x.trim()).filter(Boolean));
+      const noted = rs
+        .map((r) => String(r.notes || '').trim())
+        .filter((n) => n && !/^hari ke-\d+/i.test(n));
+      const ket = [...names.slice(3), ...noted].join(' · ');
+      const parsed = rs.map((r) => /hari ke-(\d+)/i.exec(r.notes || '')?.[1]).find(Boolean);
+      return { date, records: rs, buka, names: names.slice(0, 3), ket, day: Number(parsed || dayNo.get(date) || 0) };
+    });
+  }
+  function takjilDateLabel(date) {
+    const d = new Date(date + 'T00:00:00Z');
+    if (isNaN(d)) return date;
+    const f = (o) => new Intl.DateTimeFormat('id-ID', { timeZone: 'UTC', ...o }).format(d);
+    return `${f({ weekday: 'long' })}, ${f({ day: '2-digit' })} ${f({ month: 'long' })} ${f({ year: 'numeric' })}`;
+  }
+  function takjilTitle(rows) {
+    const first = rows?.[0]?.occurred_on;
+    const hijri = first && typeof hijriYearOf === 'function'
+      ? hijriYearOf(new Date(first + 'T00:00:00Z'))
+      : '';
+    return `JADWAL PEMBERIAN TA'JIL|DI MASJID SABILILLAH TAHUN ${hijri ? hijri + ' H / ' : ''}${season} M`;
+  }
+  function takjilScheduleHTML(rows, actions, withKop = false) {
+    const days = takjilSchedule(rows);
+    const [t1, t2] = takjilTitle(rows).split('|');
+    const body = days.length
+      ? days.map((g) => `<tr${g.buka ? ' class="takjil-buka"' : ''}><td class="takjil-center">${g.day || ''}</td><td>${esc(takjilDateLabel(g.date))}</td>${g.buka ? '<td colspan="3" class="takjil-center"><b>BUKA BERSAMA</b></td>' : [0, 1, 2].map((i) => `<td>${esc(g.names[i] || '')}</td>`).join('')}<td>${esc(g.ket)}</td>${actions ? `<td class="takjil-actions">${g.records.map((r) => actions(r)).join('')}</td>` : ''}</tr>`).join('')
+      : `<tr><td colspan="${actions ? 7 : 6}" class="empty">Belum ada jadwal ta'jil sesuai pencarian dan tahun pilihan.</td></tr>`;
+    const kop = withKop ? `<div class="takjil-kop"><div>TA'MIR MASJID</div><div class="takjil-kop-name">" SABILILLAH "</div><div>DESA MARGOMULYO KECAMATAN KEREK</div><div class="takjil-kop-addr">Alamat: Jl. Raya Desa Margomulyo Kecamatan Kerek Kabupaten Tuban</div></div><div class="takjil-title"><div>${esc(t1)}</div><div>${esc(t2)}</div></div>` : '';
+    return `<div class="takjil-sheet">${kop}<div class="table-wrap"><table class="takjil-table"><thead><tr><th scope="col" rowspan="2">HARI<br>KE</th><th scope="col" rowspan="2">HARI, TANGGAL</th><th scope="col" colspan="3">NAMA PEMBERI TA'JIL</th><th scope="col" rowspan="2">KET.</th>${actions ? '<th scope="col" rowspan="2">AKSI</th>' : ''}</tr><tr><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
+  }
+  function takjilScheduleSheet(rows) {
+    const days = takjilSchedule(rows);
+    const [t1, t2] = takjilTitle(rows).split('|');
+    const head = [
+      ["TA'MIR MASJID"], ['" SABILILLAH "'], ['DESA MARGOMULYO KECAMATAN KEREK'],
+      ['Alamat: Jl. Raya Desa Margomulyo Kecamatan Kerek Kabupaten Tuban'], [],
+      [t1], [t2], [],
+      ['HARI KE', 'HARI, TANGGAL', "NAMA PEMBERI TA'JIL", '', '', 'KET.'],
+      ['', '', 1, 2, 3, ''],
+    ];
+    const body = days.map((g) => g.buka
+      ? [g.day, takjilDateLabel(g.date), 'BUKA BERSAMA', '', '', g.ket]
+      : [g.day, takjilDateLabel(g.date), g.names[0] || '', g.names[1] || '', g.names[2] || '', g.ket]);
+    const merges = ['A1:F1', 'A2:F2', 'A3:F3', 'A4:F4', 'A6:F6', 'A7:F7', 'A9:A10', 'B9:B10', 'C9:E9', 'F9:F10'];
+    days.forEach((g, i) => { if (g.buka) merges.push(`C${11 + i}:E${11 + i}`); });
+    return { name: "Jadwal Ta'jil", rows: [...head, ...body], merges, boldRows: [0, 1, 2, 5, 6, 8, 9], centerRows: [0, 1, 2, 3, 5, 6, 8, 9], highlightRows: days.map((g, i) => (g.buka ? 10 + i : -1)).filter((i) => i >= 0) };
+  }
+
   function ramadhanSummary(y = season) {
     const v = ramadhanTotals(y);
     return [
@@ -153,6 +222,16 @@
       return;
     }
     const rows = filteredModule();
+    if (section === 'ramadhan_takjil') {
+      $('#module-list').innerHTML = takjilScheduleHTML(
+        rows,
+        moduleEdit() && !moduleError
+          ? (r) =>
+              `<div class="action-buttons"><button class="link" data-module-edit="ramadhan_records" data-id="${esc(r.id)}">Edit</button>${deleteButton('ramadhan_records', r.id)}</div>`
+          : null,
+      );
+      return;
+    }
     $('#module-list').innerHTML = plainTable(
       reportRows(section, rows),
       rows.map((r) =>
@@ -346,16 +425,24 @@
     );
     $('#ramadhan-xlsx').onclick = () => {
       downloadBlob(
-        SimasExport.xlsx([
-          { name: 'Data', rows: [...letterheadRows(title), ...numberedExportMatrix(matrix)] },
-        ]),
+        SimasExport.xlsx(
+          section === 'ramadhan_takjil'
+            ? [takjilScheduleSheet(filteredModule())]
+            : [{ name: 'Data', rows: [...letterheadRows(title), ...numberedExportMatrix(matrix)] }],
+        ),
         'SIMAS-' + section + '-' + season + '.xlsx',
       );
       $('#ui-dialog').close();
     };
     $('#ramadhan-pdf').onclick = () => {
       $('#ui-dialog').close();
-      printDocument(title, plainTable(matrix));
+      if (section === 'ramadhan_takjil') {
+        let area = $('#print-area');
+        if (!area) { area = document.createElement('section'); area.id = 'print-area'; document.body.appendChild(area); }
+        area.innerHTML = takjilScheduleHTML(filteredModule(), null, true) + `<p class="print-foot">Dicetak ${new Date().toLocaleString('id-ID')} · SIMAS</p>`;
+        window.print();
+      }
+      else printDocument(title, plainTable(matrix));
     };
   };
 
