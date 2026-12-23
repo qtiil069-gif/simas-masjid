@@ -8,8 +8,8 @@ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)||!/^sb_publishable_[A-Za-z0
 }
 const files=['core','modules','input-updates','dashboard','fund-information','ui','distribution-profile','distribution-packages','zakat-flow','table-tools','ramadhan','kegiatan-notulensi','officers','qurban-import','distribution-recipients','hijri-years','qurban-cash','login'];
 const source=files.map(name=>fs.readFileSync(`src/${name}.js`,'utf8')).join('\n');
-const marker='/* SIMAS_DEPLOYMENT */null';
-if(!source.includes(marker))throw Error('Penanda konfigurasi build tidak ditemukan.');
+const marker=/\/\* SIMAS_DEPLOYMENT \*\/\s*null/;
+if(!marker.test(source))throw Error('Penanda konfigurasi build tidak ditemukan.');
 fs.writeFileSync('dist/app.js',source.replace(marker,()=>JSON.stringify({url,key}).replace(/</g,'\\u003c')));
 const version=crypto.createHash('sha256').update(source).digest('hex').slice(0,10);
 const indexPath='dist/index.html';

@@ -6,3 +6,6 @@ node_modules/
 .openai/
 *.log
 .DS_Store
+
+# Hasil build Vercel (dibuat build.mjs)
+dist/app.js
