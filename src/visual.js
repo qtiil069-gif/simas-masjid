@@ -71,9 +71,9 @@
     });
     if (page === 'dashboard') {
       const agenda = $('.overview-agenda');
-      if (agenda && !agenda.querySelector('.agenda-photo')) agenda.insertAdjacentHTML('afterbegin', `<img class="agenda-photo" data-foto-kegiatan src="${photoStore.kegiatan()}" alt="Foto kegiatan masjid">`);
+      if (agenda && !agenda.querySelector('.agenda-photo')) agenda.insertAdjacentHTML('afterbegin', `<figure class="agenda-figure"><img class="agenda-photo" data-foto-kegiatan src="${photoStore.kegiatan()}" alt="Foto kegiatan masjid"><button class="photo-edit-btn" data-page="pengaturan" title="Ganti foto kegiatan di Pengaturan" aria-label="Ganti foto kegiatan">✎ Edit foto</button></figure>`);
       const h1 = $('.page-top h1');
-      if (h1 && !h1.querySelector('img')) h1.insertAdjacentHTML('afterbegin', `<img class="greeting-avatar" data-foto-avatar src="${photoStore.avatar()}" alt=""> `);
+      if (h1 && !h1.querySelector('img')) h1.insertAdjacentHTML('afterbegin', `<button class="greeting-avatar-btn" data-page="pengaturan" title="Ganti foto avatar di Pengaturan" aria-label="Ganti foto avatar"><img class="greeting-avatar" data-foto-avatar src="${photoStore.avatar()}" alt=""><span>✎</span></button> `);
       const count = $('.ramadhan-count');
       if (count && !count.dataset.live) {
         count.dataset.live = '1';

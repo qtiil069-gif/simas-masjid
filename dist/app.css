@@ -3828,15 +3828,7 @@ body.auth-locked > footer {
     position: relative;
     overflow: hidden;
   }
-  .overview-card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    color: #526650;
-    font-size: 11px;
-  }
-  .overview-symbol {
+    .overview-symbol {
     width: 29px;
     height: 29px;
     display: grid;
@@ -4462,7 +4454,6 @@ main { padding-top: 22px; }
 .link { color: #0e7a5f; font-weight: 700; }
 .overview-cards { gap: 16px; }
 .overview-card { padding: 20px; }
-.overview-card-top span:first-child { font-size: 12.5px; color: var(--muted); font-weight: 600; }
 .overview-symbol {
   width: 46px; height: 46px; border-radius: 50%;
   display: grid; place-items: center;
@@ -4574,6 +4565,18 @@ input, select, textarea { border-color: #d8e2d8; border-radius: 10px; background
 @media(max-width:1100px){.qurban-five{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.qurban-five{grid-template-columns:1fr}.kegiatan-banner img{height:180px}}
 
-.overview-card{display:grid;grid-template-columns:52px 1fr;column-gap:14px;align-items:start}
-.overview-card-top{grid-row:1/4}.overview-card-top span:first-child{position:absolute;margin-left:66px}
-.overview-card{position:relative}.overview-card>strong{margin-top:22px}.overview-symbol{width:52px;height:52px;border-radius:16px}
+/* Kartu ringkasan: ikon ubin kiri, label-angka-sublabel bertumpuk rapi (pola stat card Filament/Tailwind dari referensi mosque-management) */
+.overview-card{display:flex;gap:14px;align-items:flex-start;min-width:0}
+.overview-symbol{width:52px;height:52px;flex:0 0 52px;border-radius:16px;display:grid;place-items:center}
+.overview-symbol svg{width:27px;height:27px}
+.overview-card-body{display:grid;gap:3px;min-width:0;flex:1}
+.overview-label{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.35}
+.overview-card-body>strong{font-size:clamp(19px,1.7vw,25px);line-height:1.25;color:#123528;letter-spacing:-.4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;margin:0}
+.overview-card-body>small{color:var(--muted);font-size:12px;line-height:1.45}
+.stat-top{gap:10px}.stat-top>.stat-icon{flex:0 0 auto}
+@media(max-width:560px){.overview-symbol{width:44px;height:44px;flex-basis:44px;border-radius:13px}.overview-card{gap:11px;padding:16px}}
+
+.agenda-figure{position:relative;margin:0 0 14px}.agenda-figure .agenda-photo{width:100%;display:block;border-radius:14px}
+.photo-edit-btn{position:absolute;right:10px;bottom:10px;border:0;border-radius:999px;padding:6px 12px;background:#123528d9;color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+.greeting-avatar-btn{position:relative;border:0;background:none;padding:0;cursor:pointer;vertical-align:middle}
+.greeting-avatar-btn span{position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:#f2c651;color:#123528;font-size:10px;display:grid;place-items:center;border:2px solid #fff}
