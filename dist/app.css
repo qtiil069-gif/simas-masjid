@@ -1,5 +1,5 @@
 /* ===== style.css ===== */
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap");
 :root {
   --green: #176b52;
   --dark: #153c31;
@@ -51,7 +51,7 @@ aside {
   align-items: center;
   gap: 10px;
   font:
-    800 30px Manrope,
+    700 30px "DM Sans",
     sans-serif;
   letter-spacing: -1.4px;
 }
@@ -205,7 +205,7 @@ main {
 }
 h1 {
   font:
-    800 26px Manrope,
+    700 26px "DM Sans",
     sans-serif;
   letter-spacing: -0.9px;
   margin: 0 0 8px;
@@ -267,7 +267,7 @@ button.primary {
 }
 .hero h2 {
   font:
-    600 24px Manrope,
+    600 24px "DM Sans",
     sans-serif;
   line-height: 1.5;
   letter-spacing: -0.5px;
@@ -314,7 +314,7 @@ button.primary {
 }
 .stat h3 {
   font:
-    800 22px Manrope,
+    700 22px "DM Sans",
     sans-serif;
   letter-spacing: -0.7px;
   margin: 12px 0 9px;
@@ -349,7 +349,7 @@ button.primary {
 }
 .panel h3 {
   font:
-    700 13px Manrope,
+    700 13px "DM Sans",
     sans-serif;
   margin: 0 0 5px;
 }
@@ -484,7 +484,7 @@ tr:last-child td {
   text-align: center;
   padding: 6px;
   color: #477253;
-  font: 700 17px Manrope;
+  font: 700 17px "DM Sans";
 }
 .event-day small {
   font: 500 8px "DM Sans";
@@ -891,7 +891,7 @@ dialog::backdrop {
 }
 .module-overview strong {
   display: block;
-  font: 800 22px Manrope;
+  font: 700 22px "DM Sans";
   margin: 12px 0;
 }
 .module-overview span {
@@ -1266,7 +1266,7 @@ main {
 }
 .page-top h1 {
   font:
-    700 30px Manrope,
+    700 30px "DM Sans",
     sans-serif;
   line-height: 1.23;
   letter-spacing: -1.4px;
@@ -1605,7 +1605,7 @@ dialog[open] {
   margin-bottom: 17px;
 }
 .modal-top h2 {
-  font: 700 20px Manrope;
+  font: 700 20px "DM Sans";
   letter-spacing: -0.6px;
 }
 .modal-top button {
@@ -1939,7 +1939,7 @@ footer span:last-child {
   color: #a18e41;
 }
 .calendar-message h3 {
-  font: 600 20px Manrope;
+  font: 600 20px "DM Sans";
   letter-spacing: -0.7px;
   line-height: 1.5;
   color: #5a6545;
@@ -2005,7 +2005,7 @@ footer span:last-child {
   margin-top: 18px;
 }
 .quick-group h3 {
-  font: 700 11px Manrope;
+  font: 700 11px "DM Sans";
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #82937c;
@@ -4340,32 +4340,38 @@ dialog::backdrop { backdrop-filter: none; }
 tbody tr { content-visibility: auto; contain-intrinsic-size: auto 49px; }
 @media print { tbody tr { content-visibility: visible; } .table-pager { display: none !important; } }
 
-/* ===== Visual terpilih 24/12/2026: krem terang + hijau zamrud, menu ringkas 7 =====
-   Satu lapisan gaya final di atas CSS warisan; tanpa blur berat agar perpindahan
-   menu tetap mulus. Sisa slop yang sengaja tidak disentuh: CSS warisan berlapis
-   di atas (menghapusnya butuh cek visual per menu tersendiri) dan rantai
-   timpa-fungsi JS penopang zakat/qurban/ramadhan/notulensi. */
+/* ===== DESIGN.md (24/12/2026, disetujui Lei): satu lapisan gaya final =====
+   Token persis DESIGN.md; variabel warisan dipetakan ke token agar CSS lama
+   ikut selaras tanpa rombak. Tanpa gradien/glow/blur/glassmorphism.
+   Sisa slop yang sengaja tidak disentuh: CSS warisan berlapis di atas dan
+   rantai timpa-fungsi JS penopang zakat/qurban/ramadhan/notulensi. */
 :root {
-  --green: #0e7a5f;
-  --dark: #0b3d2e;
-  --muted: #6b7a70;
-  --line: #e7e2d5;
-  --bg: #faf7ef;
-  --ink: #17352a;
-  --yellow: #f2c651;
+  --krem: #faf7ef; --krem-lembut: #f1f4f0; --putih: #ffffff;
+  --zamrud: #0e7a5f; --zamrud-tua: #0b5c46; --zamrud-gelap: #0b3d2e;
+  --zamrud-teks: #123528; --teks: #202d26; --teks-lembut: #65765e;
+  --mint: #e3f1e7; --garis: #e0e7da; --emas: #f2c651; --emas-lembut: #faf0d2;
+  --pastel-biru: #e1ecfa; --pastel-ungu: #ece4f7; --pastel-merah: #fbe7e2;
+  --kuning-jadwal: #ffff00; --bahaya: #b3261e; --sukses: #0e7a5f;
+  --green: var(--zamrud); --dark: var(--zamrud-gelap);
+  --muted: var(--teks-lembut); --line: var(--garis);
+  --bg: var(--krem); --ink: var(--teks); --yellow: var(--emas);
 }
 body {
-  background: #faf7ef;
-  color: var(--ink);
-  font-size: 14px;
+  background: var(--krem);
+  color: var(--teks);
+  font-family: "DM Sans", sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
 }
+h1, h2, h3 { color: var(--zamrud-teks); }
+table, .overview-card-body > strong, .stat strong, .fund-summary strong { font-variant-numeric: tabular-nums; }
 .app-header {
   position: sticky;
   top: 0;
   z-index: 40;
   height: auto;
   min-height: 72px;
-  padding: 10px 28px;
+  padding: 10px 24px;
   background: #fdfbf5;
   border-bottom: 1px solid var(--line);
   gap: 18px;
@@ -4434,23 +4440,24 @@ body {
 #global-search { width: auto; border-radius: 999px; padding: 0 14px; gap: 7px; display: inline-flex; }
 .header-search-label { font-size: 13px; color: var(--muted); }
 .header-create { background: #0e7a5f; color: #fff; border-color: transparent; }
-.header-create:hover { background: #0b6a52; }
+.header-create:hover { background: var(--zamrud-tua); }
 .workspace-chip { background: #fff; border: 1px solid var(--line); }
 .profile-toggle { background: #dcefe2; color: #0b5c46; border: 1px solid var(--line); }
-.shell { margin-left: 28px; margin-right: 28px; }
+.shell { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
 .breadcrumb { display: none; }
-main { padding-top: 22px; }
-.page-top h1 { font-size: 32px; letter-spacing: -0.6px; color: #123528; }
-.page-top p { font-size: 13.5px; color: var(--muted); }
+main { padding-top: 24px; }
+.page-top h1 { font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.4px; color: var(--zamrud-teks); }
+.page-top p { font-size: 13px; color: var(--teks-lembut); }
 .panel, .overview-card, .fund-summary, .content-card, .stat {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  box-shadow: 0 8px 26px #0b3d2e0d;
+  background: var(--putih);
+  border: 1px solid var(--garis);
+  border-radius: 20px;
+  box-shadow: none;
 }
 .primary { background: #0e7a5f !important; color: #fff !important; border-radius: 999px; }
-.primary:hover { background: #0b6a52 !important; }
-.secondary { background: #fff; border: 1px solid #cfe0d4; color: #0b5c46; border-radius: 999px; }
+.primary:hover { background: var(--zamrud-tua) !important; }
+.primary:active, .secondary:active { transform: translateY(1px); }
+.secondary { background: var(--putih); border: 1px solid var(--garis); color: var(--zamrud-teks); border-radius: 999px; }
 .link { color: #0e7a5f; font-weight: 700; }
 .overview-cards { gap: 16px; }
 .overview-card { padding: 20px; }
@@ -4460,22 +4467,22 @@ main { padding-top: 22px; }
   background: #e3f1e7; color: #0e7a5f;
 }
 .overview-symbol svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.card-gold .overview-symbol { background: #fdf0d3; color: #a97b12; }
-.card-blue .overview-symbol { background: #e6eefb; color: #3565a8; }
-.card-peach .overview-symbol { background: #fdeadd; color: #b35c1e; }
+.card-gold .overview-symbol { background: var(--emas-lembut); color: #a97b12; }
+.card-blue .overview-symbol { background: var(--pastel-biru); color: #3565a8; }
+.card-peach .overview-symbol { background: var(--pastel-merah); color: #b35c1e; }
 .overview-card > strong { font-size: 25px; color: #123528; letter-spacing: -0.4px; }
 .overview-card > small { color: var(--muted); font-size: 12px; }
 .overview-main-visual { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr) minmax(250px, .85fr); gap: 16px; align-items: stretch; }
 .ramadhan-card {
-  background: linear-gradient(150deg, #0d6e54, #083d2e);
+  background: var(--zamrud-gelap);
   color: #eafff3;
-  border-radius: 18px;
-  padding: 22px;
-  box-shadow: 0 14px 34px #083d2e33;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: none;
   display: flex; flex-direction: column; gap: 8px;
 }
 .ramadhan-card small { color: #bfe6d2; font-weight: 600; }
-.ramadhan-card h3 { margin: 0; font-size: 25px; }
+.ramadhan-card h3 { margin: 0; font-size: 25px; color: #fff; }
 .ramadhan-card p { margin: 0; color: #d7f2e2; font-size: 12.5px; }
 .ramadhan-note { opacity: .8; }
 .ramadhan-count { display: flex; margin: 10px 0; }
@@ -4488,9 +4495,13 @@ main { padding-top: 22px; }
   margin-top: auto; background: #fff; color: #0b5c46; border: 0; border-radius: 999px;
   padding: 11px 16px; font-weight: 800; cursor: pointer;
 }
-table th { background: #eef6f0; color: #33584a; }
+table { font-size: 14px; }
+table th { background: var(--mint); color: var(--zamrud-teks); font-size: 13px; font-weight: 700; }
+table:not(.takjil-table) tbody tr:nth-child(even) td { background: var(--krem-lembut); }
 .badge { background: #e3f1e7; color: #0b5c46; border-radius: 999px; }
-input, select, textarea { border-color: #d8e2d8; border-radius: 10px; background: #fff; }
+input, select, textarea { border: 1px solid var(--garis); border-radius: 12px; background: var(--putih); color: var(--teks); font: inherit; }
+input:focus, select:focus, textarea:focus { border-color: var(--zamrud); outline: 3px solid #0e7a5f33; outline-offset: 1px; }
+button:disabled, input:disabled, select:disabled, textarea:disabled { opacity: .55; cursor: not-allowed; }
 #bottom-nav { display: none; }
 @media (max-width: 1180px) {
   .overview-main-visual { grid-template-columns: 1fr 1fr; }
@@ -4504,8 +4515,8 @@ input, select, textarea { border-color: #d8e2d8; border-radius: 10px; background
   .nav-wrap { order: 3; flex-basis: 100%; }
   #nav { justify-content: flex-start; overflow-x: auto; padding-bottom: 4px; }
   .nav-menu { left: 0; transform: none; }
-  .shell { margin-left: 12px; margin-right: 12px; }
-  .page-top h1 { font-size: 25px; }
+  .shell { padding: 0 16px; }
+  .page-top h1 { font-size: 24px; }
 }
 @media (max-width: 760px) {
   body { padding-bottom: 76px; }
@@ -4570,9 +4581,9 @@ input, select, textarea { border-color: #d8e2d8; border-radius: 10px; background
 .overview-symbol{width:52px;height:52px;flex:0 0 52px;border-radius:16px;display:grid;place-items:center}
 .overview-symbol svg{width:27px;height:27px}
 .overview-card-body{display:grid;gap:3px;min-width:0;flex:1}
-.overview-label{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.35}
-.overview-card-body>strong{font-size:clamp(19px,1.7vw,25px);line-height:1.25;color:#123528;letter-spacing:-.4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;margin:0}
-.overview-card-body>small{color:var(--muted);font-size:12px;line-height:1.45}
+.overview-label{font-size:13px;color:var(--muted);font-weight:600;line-height:1.35}
+.overview-card-body>strong{font-size:26px;line-height:1.25;color:#123528;letter-spacing:-.4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;margin:0}
+.overview-card-body>small{color:var(--teks-lembut);font-size:13px;line-height:1.45}
 .stat-top{gap:10px}.stat-top>.stat-icon{flex:0 0 auto}
 @media(max-width:560px){.overview-symbol{width:44px;height:44px;flex-basis:44px;border-radius:13px}.overview-card{gap:11px;padding:16px}}
 
@@ -4580,3 +4591,16 @@ input, select, textarea { border-color: #d8e2d8; border-radius: 10px; background
 .photo-edit-btn{position:absolute;right:10px;bottom:10px;border:0;border-radius:999px;padding:6px 12px;background:#123528d9;color:#fff;font-size:12px;font-weight:600;cursor:pointer}
 .greeting-avatar-btn{position:relative;border:0;background:none;padding:0;cursor:pointer;vertical-align:middle}
 .greeting-avatar-btn span{position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:#f2c651;color:#123528;font-size:10px;display:grid;place-items:center;border:2px solid #fff}
+
+/* DESIGN.md: fokus, gerak, target sentuh */
+:focus-visible { outline: 3px solid var(--zamrud); outline-offset: 2px; box-shadow: 0 0 0 5px #f2c65166; }
+button:active { transform: translateY(1px); }
+@media (max-width: 760px) {
+  #bottom-nav button { min-height: 44px; min-width: 44px; }
+  .overview-card-body > strong { font-size: 22px; }
+  .panel h2, .content-card h2 { font-size: 16px; }
+}
+.panel h2, .content-card h2 { font-size: 17px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
