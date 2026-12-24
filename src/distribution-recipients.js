@@ -1,6 +1,14 @@
   let distributionAudience = '';
   const distributionKind = (r) => r.recipient_kind || 'penerima';
-  const shohibulFor = (r) => (db.qurban_people || []).find((p) => p.id === r.shohibul_id);
+  const shohibulMaps = new WeakMap(),
+    shohibulFor = (r) => {
+      const rows = db.qurban_people || [];
+      let cached = shohibulMaps.get(rows);
+      if (!cached || cached.length !== rows.length)
+        shohibulMaps.set(rows, (cached = { length: rows.length, map: new Map(rows.map((p) => [p.id, p])) }));
+      const map = cached.map;
+      return map.get(r.shohibul_id);
+    };
   const oldAudiencePage = renderModulePage;
   renderModulePage = () => {
     let html = oldAudiencePage();
@@ -141,7 +149,7 @@
           : '') +
         '</div>',
     );
-    $('#module-list').innerHTML = plainTable(matrix, actions).replace(
+    $('#module-list').innerHTML = screenTable(matrix, actions).replace(
       '</table>',
       '<tfoot><tr>' +
         total
@@ -961,11 +969,9 @@
       if (collect) collect.disabled = !chosen().some((r) => !r.collected_at);
     };
     all.onchange = () => {
-      boxes.forEach((b) => {
-        b.checked = all.checked;
-        if (b.checked) selected.add(b.dataset.distributionSelect);
-        else selected.delete(b.dataset.distributionSelect);
-      });
+      // Pilih Semua mengikuti seluruh hasil filter, bukan hanya baris yang sedang ditampilkan.
+      rows.forEach((r) => (all.checked ? selected.add(r.id) : selected.delete(r.id)));
+      boxes.forEach((b) => (b.checked = all.checked));
       sync();
     };
     boxes.forEach(

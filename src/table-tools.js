@@ -176,7 +176,23 @@
     });
   }
   // Observe replacements made by search, tabs and automatic synchronization.
-  new MutationObserver(() => decorateTableSorting()).observe($('#main'), { childList: true, subtree: true });
+  let decorateQueued = false;
+  new MutationObserver((records) => {
+    if (
+      decorateQueued ||
+      !records.some((r) =>
+        [...r.addedNodes].some(
+          (n) => n.nodeType === 1 && (n.tagName === 'TABLE' || n.querySelector?.('table')),
+        ),
+      )
+    )
+      return;
+    decorateQueued = true;
+    requestAnimationFrame(() => {
+      decorateQueued = false;
+      decorateTableSorting();
+    });
+  }).observe($('#main'), { childList: true, subtree: true });
   function pivotMatrix(matrix, groupColumn, measures) {
     const headers = matrix[0],
       rows = matrix.slice(1),
@@ -566,7 +582,7 @@
         zakatExportKind = filter.value;
         if (page === 'laporan') {
           const table = $('#report-table');
-          table.innerHTML = plainTable(currentReport());
+          table.innerHTML = screenTable(currentReport(), null, 'laporan:' + reportType);
         } else moduleTable();
         decorateTableSorting();
       };

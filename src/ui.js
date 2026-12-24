@@ -51,10 +51,6 @@
       top = box.top - parent.top;
     const target = [left, width, top, box.height].join(':');
     if (target === pillTarget) return;
-    const old = pill.getBoundingClientRect(),
-      start = old.left - parent.left,
-      startWidth = old.width,
-      wasVisible = pill.style.opacity === '1';
     pillAnimation?.cancel();
     pillTarget = target;
     pill.style.opacity = '1';
@@ -62,19 +58,6 @@
     pill.style.height = box.height + 'px';
     pill.style.width = width + 'px';
     pill.style.transform = `translateX(${left}px)`;
-    if (wasVisible && !uiMotion.matches && pill.animate) {
-      const forward = left > start,
-        stretchLeft = Math.min(start, left),
-        stretchWidth = Math.max(start + startWidth, left + width) - stretchLeft;
-      pillAnimation = pill.animate(
-        [
-          { transform: `translateX(${start}px)`, width: startWidth + 'px' },
-          { transform: `translateX(${stretchLeft}px)`, width: stretchWidth + 'px', offset: 0.42 },
-          { transform: `translateX(${left}px)`, width: width + 'px' },
-        ],
-        { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)' },
-      );
-    }
   }
   new ResizeObserver(movePill).observe($('#nav'));
   $('#nav').addEventListener('scroll', movePill, { passive: true });
@@ -101,14 +84,14 @@
     // Animate only top-level sections: no nested card animations or blur/repaint storms.
     const blocks = target
       ? [target]
-      : [...$('#main').children].filter((el) => el.getBoundingClientRect().top < innerHeight).slice(0, 7);
+      : [...$('#main').children].filter((el) => el.getBoundingClientRect().top < innerHeight).slice(0, 3);
     blocks.forEach((el, i) => {
       const a = el.animate(
         [
-          { opacity: 0, transform: 'translateY(18px) scale(.992)' },
+          { opacity: 0, transform: 'translateY(6px)' },
           { opacity: 1, transform: 'translateY(0)' },
         ],
-        { duration: 520, delay: i * 45, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' },
+        { duration: 180, delay: i * 20, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' },
       );
       pageAnimations.push(a);
     });
@@ -235,7 +218,7 @@
       if (active)
         $('#nav').scrollTo?.({
           left: Math.max(0, active.offsetLeft - $('#nav').clientWidth / 2 + active.offsetWidth / 2),
-          behavior: uiMotion.matches ? 'instant' : 'smooth',
+          behavior: 'instant',
         });
     }
   };

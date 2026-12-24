@@ -139,7 +139,7 @@
       ['Tanggal', 'Judul rapat', 'Pimpinan', 'Keputusan', 'Tindak lanjut'],
       ...rows.map((r) => [r.meeting_date, r.title, r.leader, r.decisions, r.follow_up]),
     ];
-    $('#module-list').innerHTML = plainTable(
+    $('#module-list').innerHTML = screenTable(
       matrix,
       rows.map((r) =>
         canEditMinutes()
@@ -443,7 +443,7 @@
     }
     if (page === 'notulensi' && $('#module-list')) {
       minutesTable();
-      $('#module-search').oninput = minutesTable;
+      $('#module-search').oninput = debounce(minutesTable);
       $('#module-xlsx').onclick = chooseExport;
       $('#pivot-export')?.remove();
       $('#minutes-add')?.addEventListener('click', () => minutesForm());

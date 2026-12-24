@@ -4,8 +4,19 @@
     sapi_patungan: 'Sapi Rombongan',
     kambing: 'Kambing Pribadi',
   };
+  let cashRowsCache = null;
   function qurbanCashRows() {
-    return [
+    if (
+      cashRowsCache &&
+      cashRowsCache.cash === db.qurban_cash &&
+      cashRowsCache.people === db.qurban_people &&
+      cashRowsCache.cashLength === (db.qurban_cash || []).length &&
+      cashRowsCache.peopleLength === (db.qurban_people || []).length &&
+      cashRowsCache.nominal ===
+        (db.qurban_people || []).reduce((n, p) => n + Number(p.nominal || 0), 0)
+    )
+      return cashRowsCache.rows;
+    const rows = [
       ...(db.qurban_cash || []),
       ...(db.qurban_people || [])
         .filter((p) => p.qurban_category && Number(p.nominal) > 0)
@@ -19,8 +30,31 @@
           description: 'Otomatis · ' + qurbanLabels[p.qurban_category],
         })),
     ];
+    cashRowsCache = {
+      cash: db.qurban_cash,
+      people: db.qurban_people,
+      cashLength: (db.qurban_cash || []).length,
+      peopleLength: (db.qurban_people || []).length,
+      nominal: (db.qurban_people || []).reduce((n, p) => n + Number(p.nominal || 0), 0),
+      rows,
+    };
+    return rows;
   }
+  let automaticCache = null;
   function qurbanAutomatic() {
+    if (
+      automaticCache &&
+      automaticCache.people === db.qurban_people &&
+      automaticCache.animals === db.qurban_animals &&
+      automaticCache.shares === db.qurban_shares &&
+      automaticCache.key ===
+        (db.qurban_people || []).map((p) => p.id + p.qurban_category + p.year).join('|') +
+          '#' +
+          (db.qurban_animals || []).length +
+          '#' +
+          (db.qurban_shares || []).length
+    )
+      return automaticCache.result;
     const animals = [...(db.qurban_animals || [])],
       shares = [...(db.qurban_shares || [])],
       groups = new Map(),
@@ -59,7 +93,20 @@
       a.filled++;
       shares.push({ id: 'auto-share-' + p.id, year: p.year, animal_id: a.id, person_id: p.id, shares: 1 });
     }
-    return { qurban_animals: animals, qurban_shares: shares };
+    const result = { qurban_animals: animals, qurban_shares: shares };
+    automaticCache = {
+      people: db.qurban_people,
+      animals: db.qurban_animals,
+      shares: db.qurban_shares,
+      key:
+        (db.qurban_people || []).map((p) => p.id + p.qurban_category + p.year).join('|') +
+        '#' +
+        (db.qurban_animals || []).length +
+        '#' +
+        (db.qurban_shares || []).length,
+      result,
+    };
+    return result;
   }
   function qurbanFields(r) {
     let h = field(

@@ -24,12 +24,14 @@
     section = 'zakat_people',
     moduleError = '',
     syncBusy = false,
-    lastSync = null;
+    lastSync = null,
+    pendingModuleSearch = null;
   const allowedModule = () => ['admin', 'bendahara', 'takmir'].includes(role);
   const moduleEdit = () => ['admin', 'bendahara'].includes(role);
   const originalPermission = permitted;
   permitted = (t) => (extraTables.includes(t) ? moduleEdit() : originalPermission(t));
-  const fmt = (n) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 3 }).format(Number(n) || 0);
+  const fmtFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 3 }),
+    fmt = (n) => fmtFormat.format(Number(n) || 0);
   const tableNames = {
     zakat_people: 'Muzakki & Mustahik',
     zakat_entries: 'Penerimaan & Penyaluran',
@@ -57,16 +59,28 @@
   ensureModules();
   async function loadModules() {
     moduleError = '';
-    for (const t of extraTables) db[t] = [];
-    if (!allowedModule()) return;
+    if (!allowedModule()) {
+      for (const t of extraTables) db[t] = [];
+      return false;
+    }
     try {
       const rows = await Promise.all(
         extraTables.map((t) => allRows(t, 'mosque_id=eq.' + mosque.id + '&select=*')),
       );
-      rows.forEach((r, i) => (db[extraTables[i]] = r));
+      let changed = false;
+      rows.forEach((r, i) => {
+        const t = extraTables[i];
+        // Sinkronisasi berkala tidak mengganti data/render bila isinya sama persis.
+        if (JSON.stringify(db[t] || []) !== JSON.stringify(r)) {
+          db[t] = r;
+          changed = true;
+        }
+      });
       lastSync = new Date();
+      return changed;
     } catch (err) {
       moduleError = 'Data modul belum dapat dimuat. Hubungi administrator atau coba sinkronkan kembali.';
+      return false;
     }
   }
   const originalLoadLive = loadLive;
@@ -91,7 +105,15 @@
         (r) =>
           t === 'zakat_people' || (t === 'qurban_people' && !r.qurban_category) || yearsOf(r) === Number(y),
       );
-  const personName = (t, id) => db[t].find((r) => r.id === id)?.full_name || '—';
+  const personMaps = new WeakMap(),
+    personName = (t, id) => {
+      const rows = db[t] || [];
+      let cached = personMaps.get(rows);
+      if (!cached || cached.length !== rows.length)
+        personMaps.set(rows, (cached = { length: rows.length, map: new Map(rows.map((r) => [r.id, r.full_name])) }));
+      const map = cached.map;
+      return map.get(id) || '—';
+    };
   const animalName = (id) => qurbanAutomatic().qurban_animals.find((r) => r.id === id)?.code || '—';
   function totals(y = season) {
     const z = scoped('zakat_entries', y),
@@ -272,9 +294,8 @@
     const q = ($('#module-search')?.value || '').toLowerCase(),
       filter = $('#module-filter')?.value;
     return scoped(section).filter((r) => {
-      let text = reportRows(section, [r])[1].join(' ').toLowerCase();
       return (
-        text.includes(q) &&
+        (!q || reportRows(section, [r])[1].join(' ').toLowerCase().includes(q)) &&
         (!filter ||
           (section === 'zakat_people'
             ? r.person_type === filter
@@ -287,7 +308,7 @@
   function moduleTable() {
     const rows = filteredModule(),
       matrix = reportRows(section, rows);
-    $('#module-list').innerHTML = plainTable(
+    $('#module-list').innerHTML = screenTable(
       matrix,
       rows.map(
         (r) =>
@@ -306,6 +327,16 @@
         .join('') ||
       `<tr><td colspan="${matrix[0].length + 1}" class="empty">Belum ada data sesuai pencarian dan tahun pilihan.</td></tr>`
     }</tbody></table></div>`;
+  }
+  function screenTable(matrix, actions, key = page + ':' + section) {
+    const search = $('#module-search')?.value || $('#search')?.value || '',
+      filter = $('#module-filter')?.value || $('#filter')?.value || '',
+      limitKey = key + ':' + season + ':' + search + ':' + filter,
+      shown = Math.min(tableLimit(limitKey), Math.max(0, matrix.length - 1));
+    return (
+      plainTable([matrix[0], ...matrix.slice(1, shown + 1)], actions?.slice(0, shown)) +
+      tablePager(matrix.length - 1, shown, limitKey)
+    );
   }
   let reportType = 'summary';
   function summaryMatrix() {
@@ -360,7 +391,7 @@
       moduleBanner() +
       (!allowedModule()
         ? '<div class="panel empty">Laporan hanya tersedia bagi admin, bendahara, dan takmir.</div>'
-        : `<div class="stats">${stat('Saldo dana zakat', money(v.zIn - v.zOut), 'Tahun ' + season, '▣')}${stat('Saldo kas qurban', money(v.qIn - v.qOut), 'Tahun ' + season, '▣')}${stat('Beras tersedia', fmt(v.riceIn - v.riceOut) + ' kg', 'Zakat masuk dikurangi keluar', '◇')}${stat('Daging tersalurkan', fmt(v.kg) + ' kg', v.collected + ' kupon telah diambil', '✓')}</div><section class="panel"><div class="panel-head"><div><h3>Unduh & cetak laporan</h3><p>Excel (.xlsx) atau cetak / simpan PDF melalui browser</p></div></div><div class="toolbar"><select id="report-type" aria-label="Jenis laporan"><option value="summary">Rekap Zakat Fitrah & Mal</option>${extraTables.map((t) => `<option value="${t}" ${reportType === t ? 'selected' : ''}>${tableNames[t]}</option>`).join('')}</select><button class="primary" id="report-xlsx">↓ Ekspor Excel</button><button class="secondary" id="report-print">Cetak / PDF</button></div><div id="report-table">${plainTable(currentReport())}</div></section>${
+        : `<div class="stats">${stat('Saldo dana zakat', money(v.zIn - v.zOut), 'Tahun ' + season, '▣')}${stat('Saldo kas qurban', money(v.qIn - v.qOut), 'Tahun ' + season, '▣')}${stat('Beras tersedia', fmt(v.riceIn - v.riceOut) + ' kg', 'Zakat masuk dikurangi keluar', '◇')}${stat('Daging tersalurkan', fmt(v.kg) + ' kg', v.collected + ' kupon telah diambil', '✓')}</div><section class="panel"><div class="panel-head"><div><h3>Unduh & cetak laporan</h3><p>Excel (.xlsx) atau cetak / simpan PDF melalui browser</p></div></div><div class="toolbar"><select id="report-type" aria-label="Jenis laporan"><option value="summary">Rekap Zakat Fitrah & Mal</option>${extraTables.map((t) => `<option value="${t}" ${reportType === t ? 'selected' : ''}>${tableNames[t]}</option>`).join('')}</select><button class="primary" id="report-xlsx">↓ Ekspor Excel</button><button class="secondary" id="report-print">Cetak / PDF</button></div><div id="report-table">${screenTable(currentReport(), null, 'laporan:' + reportType)}</div></section>${
             false
               ? `<section class="panel"><div class="panel-head"><h3>Rekap kas & distribusi qurban · ${season}</h3></div>${plainTable(
                   [
@@ -394,8 +425,13 @@
     ensureModules();
     baseRender();
     if ($('#module-list')) {
+      if (pendingModuleSearch) {
+        if ($('#module-search')) $('#module-search').value = pendingModuleSearch.search || '';
+        if ($('#module-filter')) $('#module-filter').value = pendingModuleSearch.filter || '';
+        pendingModuleSearch = null;
+      }
       moduleTable();
-      $('#module-search').oninput = moduleTable;
+      $('#module-search').oninput = debounce(moduleTable);
       if ($('#module-filter')) $('#module-filter').onchange = moduleTable;
       $('#module-xlsx').onclick = chooseExport;
       $('#zakat-template')?.addEventListener('click', downloadZakatTemplate);
@@ -786,14 +822,10 @@
     const search = $('#module-search')?.value,
       filter = $('#module-filter')?.value;
     try {
-      await loadModules();
-      if (['dashboard', 'ramadhan', 'zakat', 'qurban', 'laporan'].includes(page)) {
+      const changed = await loadModules();
+      if ((changed || manual) && ['dashboard', 'ramadhan', 'zakat', 'qurban', 'laporan'].includes(page)) {
+        pendingModuleSearch = { search, filter };
         render();
-        if ($('#module-search') && search) {
-          $('#module-search').value = search;
-        }
-        if ($('#module-filter') && filter) $('#module-filter').value = filter;
-        if ($('#module-list')) moduleTable();
       }
       if (manual)
         toast(moduleError ? 'Sinkronisasi gagal; lihat pesan pada halaman.' : '✓ Data terbaru dimuat');
@@ -805,6 +837,18 @@
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.dataset.tableMore || b.dataset.tableAll) {
+      const key = b.dataset.tableMore || b.dataset.tableAll;
+      tableLimits.set(
+        key,
+        b.dataset.tableAll ? Number(b.dataset.tableTotal) : tableLimit(key) + 200,
+      );
+      if (page === 'notulensi') minutesTable();
+      else if ($('#module-list')) moduleTable();
+      else if (page === 'laporan') render();
+      else if ($('#listing')) renderListing();
+      return;
+    }
     if (b.dataset.tab) {
       section = b.dataset.tab;
       render();

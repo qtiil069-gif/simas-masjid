@@ -209,9 +209,10 @@
     if (page !== 'ramadhan') return ramadhanFiltered();
     if (section === 'ramadhan_laporan') return [];
     const q = ($('#module-search')?.value || '').toLowerCase();
-    return ramadhanRows(ramadhanTypes[section]).filter((r) =>
-      reportRows(section, [r])[1].join(' ').toLowerCase().includes(q),
-    );
+    const rows = ramadhanRows(ramadhanTypes[section]);
+    return q
+      ? rows.filter((r) => reportRows(section, [r])[1].join(' ').toLowerCase().includes(q))
+      : rows;
   };
 
   const ramadhanModuleTable = moduleTable;
@@ -232,7 +233,7 @@
       );
       return;
     }
-    $('#module-list').innerHTML = plainTable(
+    $('#module-list').innerHTML = screenTable(
       reportRows(section, rows),
       rows.map((r) =>
         moduleEdit() && !moduleError

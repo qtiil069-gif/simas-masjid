@@ -1,7 +1,15 @@
   // Separate ledgers with atomic transaction + jamaah writes through an RLS-scoped RPC.
   const zakatFlowTab = (t) => ['zakat_receipts', 'zakat_distributions'].includes(t);
   const zakatKindLabels = { fitrah: 'Zakat fitrah', mal: 'Zakat mal', fitrah_mal: 'Zakat fitrah & mal' };
-  const zakatParty = (r) => db.zakat_people.find((p) => p.id === r.party_id) || {};
+  const zakatPartyMaps = new WeakMap(),
+    zakatParty = (r) => {
+      const rows = db.zakat_people || [];
+      let cached = zakatPartyMaps.get(rows);
+      if (!cached || cached.length !== rows.length)
+        zakatPartyMaps.set(rows, (cached = { length: rows.length, map: new Map(rows.map((p) => [p.id, p])) }));
+      const map = cached.map;
+      return map.get(r.party_id) || {};
+    };
   const flowReportRows = reportRows;
   reportRows = (t, rows = scoped(t)) => {
     if (t === 'zakat_entries' || zakatFlowTab(t)) {
@@ -59,7 +67,7 @@
   moduleTable = () => {
     if (!zakatFlowTab(section)) return flowModuleTable();
     const rows = filteredModule();
-    $('#module-list').innerHTML = plainTable(
+    $('#module-list').innerHTML = screenTable(
       reportRows(section, rows),
       rows.map((r) =>
         moduleEdit() && !moduleError

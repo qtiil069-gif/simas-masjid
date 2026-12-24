@@ -4339,3 +4339,11 @@ body.auth-locked > footer {
   #print-area .takjil-table td, #print-area .takjil-table th { border: 1px solid #111; padding: 5px 7px; }
   #print-area tr.takjil-buka td { background: #ffff00 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Perpindahan menu mulus: tanpa blur panel/dialog, transisi singkat */
+.panel { background: #fcfefb; backdrop-filter: none; }
+dialog::backdrop { backdrop-filter: none; }
+#nav-pill { transition: transform .22s cubic-bezier(.16,1,.3,1), width .22s cubic-bezier(.16,1,.3,1), opacity .15s; will-change: transform; }
+.table-pager { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 22px; font-size: 11px; color: #68796d; }
+tbody tr { content-visibility: auto; contain-intrinsic-size: auto 49px; }
+@media print { tbody tr { content-visibility: visible; } .table-pager { display: none !important; } }

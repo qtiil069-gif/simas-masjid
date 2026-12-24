@@ -17,12 +17,31 @@
         /[&<>"']/g,
         (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
       );
-  const money = (n) =>
-      new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(
-        n || 0,
-      ),
-    date = (s) =>
-      new Date(s).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  const moneyFormat = new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0,
+    }),
+    dateFormat = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+    money = (n) => moneyFormat.format(n || 0),
+    date = (s) => dateFormat.format(new Date(s));
+  const debounce = (fn, ms = 160) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn(...args), ms);
+    };
+  };
+  // Tabel layar ditampilkan bertahap agar menu besar tetap mulus di HP;
+  // ekspor/cetak tetap memakai seluruh baris.
+  const tableLimits = new Map(),
+    tableLimit = (key) => tableLimits.get(key) || 100,
+    tablePager = (total, shown, key) =>
+      total > shown
+        ? `<div class="table-pager"><span>Menampilkan ${shown} dari ${total} baris</span><button type="button" class="secondary" data-table-more="${esc(key)}">Tampilkan lebih banyak</button><button type="button" class="link" data-table-all="${esc(key)}" data-table-total="${total}">Tampilkan semua</button></div>`
+        : total > 100
+          ? `<div class="table-pager"><span>Menampilkan semua ${total} baris</span></div>`
+          : '';
   const icons = [
     '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 9h18M16 14h5M6 3h11"/>',
@@ -272,17 +291,21 @@
         [r.title, r.name, r.description, r.user_id, r.role].join(' ').toLowerCase().includes(q) &&
         (!kind || r.kind === kind),
     );
+    const shown = items.slice(0, tableLimit('listing:' + page + ':' + q + ':' + (kind || '')));
     if (page === 'keuangan') {
-      $('#listing').innerHTML = txTable(items, true);
+      $('#listing').innerHTML =
+        txTable(shown, true) + tablePager(items.length, shown.length, 'listing:' + page + ':' + q + ':' + (kind || ''));
       return;
     }
     if (page === 'inventaris' || page === 'pengurus') {
       $('#listing').innerHTML =
-        `<div class="table-wrap"><table><thead><tr>${(page === 'inventaris' ? ['NAMA BARANG', 'JUMLAH', 'KONDISI', 'LOKASI', ''] : ['ID PENGGUNA', 'PERAN', '']).map((s) => `<th scope="col">${s}</th>`).join('')}</tr></thead><tbody>${items.map((r) => `<tr>${(page === 'inventaris' ? [esc(r.name), r.quantity, `<span class="badge">${esc(r.condition.replace('_', ' '))}</span>`, esc(r.location || '—')] : [esc(r.user_id), `<span class="badge">${esc(r.role)}</span>`]).map((s) => `<td>${s}</td>`).join('')}<td>${actions(t, r)}</td></tr>`).join('') || '<tr><td class="empty" colspan="5">Belum ada data.</td></tr>'}</tbody></table></div>`;
+        `<div class="table-wrap"><table><thead><tr>${(page === 'inventaris' ? ['NAMA BARANG', 'JUMLAH', 'KONDISI', 'LOKASI', ''] : ['ID PENGGUNA', 'PERAN', '']).map((s) => `<th scope="col">${s}</th>`).join('')}</tr></thead><tbody>${shown.map((r) => `<tr>${(page === 'inventaris' ? [esc(r.name), r.quantity, `<span class="badge">${esc(r.condition.replace('_', ' '))}</span>`, esc(r.location || '—')] : [esc(r.user_id), `<span class="badge">${esc(r.role)}</span>`]).map((s) => `<td>${s}</td>`).join('')}<td>${actions(t, r)}</td></tr>`).join('') || '<tr><td class="empty" colspan="5">Belum ada data.</td></tr>'}</tbody></table></div>` +
+        tablePager(items.length, shown.length, 'listing:' + page + ':' + q + ':' + (kind || ''));
       return;
     }
     $('#listing').innerHTML =
-      `<div class="page-cards">${items.map((r) => `<article class="content-card"><span class="badge ${r.is_published ? '' : 'expense'}">${r.is_published ? 'Dipublikasikan' : 'Draf'}</span><h3>${esc(r.title)}</h3><p>${esc(r.description || r.body)}</p><small>${date(r.starts_at || r.created_at)}</small>${actions(t, r)}</article>`).join('') || '<div class="empty">Belum ada data. Tambahkan catatan pertama Anda.</div>'}</div>`;
+      `<div class="page-cards">${shown.map((r) => `<article class="content-card"><span class="badge ${r.is_published ? '' : 'expense'}">${r.is_published ? 'Dipublikasikan' : 'Draf'}</span><h3>${esc(r.title)}</h3><p>${esc(r.description || r.body)}</p><small>${date(r.starts_at || r.created_at)}</small>${actions(t, r)}</article>`).join('') || '<div class="empty">Belum ada data. Tambahkan catatan pertama Anda.</div>'}</div>` +
+      tablePager(items.length, shown.length, 'listing:' + page + ':' + q + ':' + (kind || ''));
   }
   function settings() {
     return (
@@ -311,7 +334,7 @@
             ? settings()
             : listPage();
     if ($('#listing')) renderListing();
-    $('#search')?.addEventListener('input', renderListing);
+    $('#search')?.addEventListener('input', debounce(renderListing));
     $('#filter')?.addEventListener('change', renderListing);
     $('#switch-mosque')?.addEventListener('change', async (e) => {
       const old = mosque;

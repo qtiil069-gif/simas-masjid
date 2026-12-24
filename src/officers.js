@@ -24,8 +24,10 @@
   renderListing = () => {
     listWithoutOfficers();
     if (page !== 'pengurus') return;
-    const body = officerRows()
-      .map(
+    const officerList = officerRows(),
+      body = officerList
+        .slice(0, tableLimit('listing:pengurus:' + ($('#search')?.value || '')))
+        .map(
         (r) =>
           '<tr><td>' +
           esc(r.full_name) +
@@ -58,7 +60,12 @@
           ? '<p role="alert">' + esc(officerError) + '</p>'
           : '<div class="table-wrap"><table><thead><tr><th scope="col">Nama</th><th scope="col">Jabatan</th><th scope="col">Telepon</th><th scope="col">Alamat</th><th scope="col">Akun login</th><th scope="col">Aksi</th></tr></thead><tbody>' +
             body +
-            '</tbody></table></div>') +
+            '</tbody></table></div>' +
+            tablePager(
+              officerList.length,
+              Math.min(officerList.length, tableLimit('listing:pengurus:' + ($('#search')?.value || ''))),
+              'listing:pengurus:' + ($('#search')?.value || ''),
+            )) +
         '<h3>Akses login yang terdaftar</h3><p>Peran menentukan hak akses aplikasi. Menghapus data pengurus tidak mencabut akses login; kelola akses pada daftar ini.</p>',
     );
   };

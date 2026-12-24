@@ -267,7 +267,7 @@
               : ['income', 'expense'].includes(filter)
                 ? r.kind === filter
                 : r.kind === 'expense' && qurbanExpenseInfo(r).key === filter)) &&
-          reportRows('qurban_cash', [r])[1].join(' ').toLowerCase().includes(q),
+          (!q || reportRows('qurban_cash', [r])[1].join(' ').toLowerCase().includes(q)),
       )
       .sort((a, b) => String(b.occurred_on).localeCompare(String(a.occurred_on)));
   };
@@ -287,7 +287,7 @@
               : '') +
           '</div>',
       );
-    $('#module-list').innerHTML = plainTable(matrix, actions).replace(
+    $('#module-list').innerHTML = screenTable(matrix, actions).replace(
       '</table>',
       '<tfoot><tr><td colspan="5"><strong>Total ' +
         rows.length +
