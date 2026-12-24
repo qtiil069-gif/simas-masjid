@@ -1,4 +1,3 @@
-  // Shared letterhead, distribution import and permission-scoped record deletion.
   const newCoupon = (y) => 'Q-' + y + '-' + crypto.randomUUID();
   zakatHeaders.qurban_distribution = [
     'Tahun Kegiatan',

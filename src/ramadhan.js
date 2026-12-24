@@ -1,4 +1,3 @@
-  // Menu Ramadhan: jadwal & petugas, takjil, infaq, i'tikaf, dan laporan.
   // Satu tabel ramadhan_records; tab memfilter record_type. RLS sama seperti modul zakat/qurban.
   extraTables.push('ramadhan_records');
   deletable.push('ramadhan_records');
@@ -447,7 +446,6 @@
     };
   };
 
-  // Download Template + Import Excel per tab Ramadhan (selain Laporan).
   const ramadhanHeaders = {
     jadwal: ['Tahun', 'Tanggal', 'Kegiatan', 'Petugas', 'Tema / Judul', 'Catatan'],
     takjil: ['Tahun', 'Tanggal', 'Donatur', 'Menu', 'Jumlah porsi', 'Anggaran (Rp)', 'Catatan'],

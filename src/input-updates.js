@@ -1,4 +1,3 @@
-  // New inputs and reports; legacy ledgers remain intact.
   const qurbanLabels = {
     sapi_pribadi: 'Sapi Pribadi',
     sapi_patungan: 'Sapi Rombongan',

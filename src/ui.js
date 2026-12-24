@@ -1,5 +1,3 @@
-  // Presentation layer inspired by the supplied reference: top pill navigation,
-  // softly staggered page entrances, and an interactive activity calendar.
   const uiMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let uiPreviousPage = null,
     calendarMode = 'month',
@@ -79,7 +77,6 @@
     pageAnimations.forEach((a) => a.cancel());
     pageAnimations = [];
     if (uiMotion.matches || !Element.prototype.animate) return;
-    // Animate only top-level sections: no nested card animations or blur/repaint storms.
     const blocks = target
       ? [target]
       : [...$('#main').children].filter((el) => el.getBoundingClientRect().top < innerHeight).slice(0, 3);

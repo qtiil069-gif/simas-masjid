@@ -1,4 +1,3 @@
-  // Kegiatan jangka panjang & jangka pendek (bulanan, mingguan) + Notulensi Rapat.
   extraTables.push('meeting_minutes');
   menus.splice(3, 0, ['notulensi', 'Notulensi Rapat']);
   paintNav();
@@ -23,7 +22,6 @@
   const minutesPermitted = permitted;
   permitted = (t) => (t === 'meeting_minutes' ? canEditMinutes() : minutesPermitted(t));
 
-  // --- Kegiatan: form tambah/edit dilengkapi jenis, status, penanggung jawab ---
   const kegiatanShowForm = showForm;
   showForm = (t, id) => {
     kegiatanShowForm(t, id);
@@ -46,7 +44,6 @@
     f.querySelector('button[type=submit]').insertAdjacentHTML('beforebegin', extra);
   };
 
-  // Kalender & daftar kegiatan mengikuti filter jenis.
   const kegiatanEventsForDay = eventsForDay;
   eventsForDay = (d) =>
     kegiatanEventsForDay(d).filter((e) => !horizonFilter || (e.horizon || 'mingguan') === horizonFilter);
@@ -64,7 +61,6 @@
       `<div class="page-cards">${items.map((r) => `<article class="content-card"><span class="badge ${r.is_published ? '' : 'expense'}">${r.is_published ? 'Dipublikasikan' : 'Draf'}</span> <span class="badge">${esc(horizonLabels[r.horizon || 'mingguan'])}</span> <span class="badge">${esc(statusLabels[r.status || 'rencana'])}</span><h3>${esc(r.title)}</h3><p>${esc(r.description || '')}</p><small>${date(r.starts_at)}${r.person_in_charge ? ' · PJ: ' + esc(r.person_in_charge) : ''}${r.repeat_pattern ? ' · ' + esc(r.repeat_pattern) : ''}</small>${actions('events', r)}</article>`).join('') || '<div class="empty">Belum ada kegiatan jenis ini.</div>'}</div>`;
   };
 
-  // Detail kegiatan menampilkan jenis, status, PJ, lokasi, target.
   const kegiatanOpenEvent = openEvent;
   openEvent = (id) => {
     kegiatanOpenEvent(id);
@@ -80,7 +76,6 @@
     );
   };
 
-  // --- Notulensi Rapat ---
   const minutesReportRows = reportRows;
   reportRows = (t, rows) => {
     if (t !== 'meeting_minutes') return minutesReportRows(t, rows);
@@ -188,7 +183,6 @@
     $('#modal').showModal();
   }
 
-  // Ekspor, template, dan impor notulensi.
   const minutesHeaders = [
     'Tanggal',
     'Judul rapat',
@@ -425,7 +419,6 @@
     };
   };
 
-  // Pasang tombol-tombol halaman Kegiatan & Notulensi setelah render.
   const kegiatanRender = render;
   render = () => {
     kegiatanRender();
