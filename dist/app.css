@@ -4758,4 +4758,3 @@ button:active { transform: translateY(1px); }
 .login-brand-icon .mosque-icon-img{width:42px;height:42px;display:block}
 .workspace-symbol{display:grid;place-items:center;background:#fff;border:1px solid #E2E8F0;border-radius:10px;overflow:hidden}
 .workspace-symbol .mosque-icon-img{width:34px;height:34px;display:block}
-.login-art .login-art-img{width:min(300px,70%);height:auto;display:block;border-radius:24px}
