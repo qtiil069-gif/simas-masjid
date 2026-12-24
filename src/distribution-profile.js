@@ -377,7 +377,7 @@
     $('#mosque-name').title = mosque.name;
     $('#mosque-city').textContent = mosque.address || mosque.city || '';
     chip.title = [mosque.name, mosque.address || mosque.city].filter(Boolean).join(' · ');
-    $('.workspace-symbol').innerHTML = logo ? `<img src="${logo}" alt="">` : '◈';
+    $('.workspace-symbol').innerHTML = logo ? `<img src="${logo}" alt="">` : '<svg class="mosque-icon " viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27.2 2.6a4.2 4.2 0 1 0 2.9 6.4A5.2 5.2 0 0 1 27.2 2.6Z" fill="currentColor" stroke="none"/><path d="M24 9v3"/><path d="M13.5 25c0-6.5 6.2-8.6 10.5-13.5C28.3 16.4 34.5 18.5 34.5 25Z"/><path d="M24 11.5c-3.2 4.2-5 8-5 13.5M24 11.5c3.2 4.2 5 8 5 13.5"/><path d="M12 25h24M14 28.5h20"/><path d="M12 43V28.5h24V43"/><path d="M19.5 43v-7.5a4.5 4.5 0 0 1 9 0V43"/><path d="M24 32.2a1.6 1.6 0 1 0 1.1 2.4A2 2 0 0 1 24 32.2Z" fill="currentColor" stroke="none"/><path d="M15.8 39v-4.2a1.7 1.7 0 0 1 3.4 0V39M28.8 39v-4.2a1.7 1.7 0 0 1 3.4 0V39"/><path d="M5 43V20h5v23M4 20h7M5.2 20c0-3.4 1.6-4.6 2.3-7 .7 2.4 2.3 3.6 2.3 7"/><path d="M7.5 13V9.5M8.6 7.6a1.7 1.7 0 1 0 1.2 2.6A2.1 2.1 0 0 1 8.6 7.6Z" fill="currentColor" stroke="none"/><path d="M6.4 27v-2.6a1.1 1.1 0 0 1 2.2 0V27M4.6 31h5.8"/><path d="M38 43V20h5v23M37 20h7M38.2 20c0-3.4 1.6-4.6 2.3-7 .7 2.4 2.3 3.6 2.3 7"/><path d="M40.5 13V9.5M41.6 7.6a1.7 1.7 0 1 0 1.2 2.6A2.1 2.1 0 0 1 41.6 7.6Z" fill="currentColor" stroke="none"/><path d="M39.4 27v-2.6a1.1 1.1 0 0 1 2.2 0V27M37.6 31h5.8"/><path d="M3 43h42M5.5 46h37"/></svg>';
   }
   const profileRender = render;
   render = () => {

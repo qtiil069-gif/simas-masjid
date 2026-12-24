@@ -4377,7 +4377,7 @@ table, .overview-card-body > strong, .stat strong, .fund-summary strong { font-v
   gap: 18px;
 }
 .brand { letter-spacing: 0; font-size: 20px; color: var(--dark); text-decoration: none; }
-.brand-icon { background: #0e7a5f; border-radius: 10px; width: 42px; height: 42px; }
+.brand-icon { background: #0B6B4F; color:#fff; border-radius: 10px; width: 42px; height: 42px; }
 .brand-icon svg { stroke: #fff; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .brand-text { display: grid; line-height: 1.1; }
 .brand-text strong { font-size: 19px; letter-spacing: .4px; color: #0b5c46; }
@@ -4645,7 +4645,7 @@ button:active { transform: translateY(1px); }
 .login-story{background:#064E3B;color:#ECFDF5;border-radius:20px;padding:40px 48px}
 .login-story:before{display:none}
 .login-brand{gap:12px;letter-spacing:0}
-.login-brand-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#059669;color:#fff;flex:none}
+.login-brand-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#0B6B4F;color:#fff;flex:none}
 .login-brand-icon svg{width:26px;height:26px}
 .login-brand-text{display:grid;gap:1px}
 .login-brand-text strong{font-size:22px;font-weight:800;letter-spacing:.02em;color:#fff;line-height:1.15}
@@ -4750,3 +4750,10 @@ button:active { transform: translateY(1px); }
   #nav > button, #nav .nav-parent { min-height: 44px; }
 }
 @media print { #mobile-nav-sheet { display: none !important; } }
+
+/* Ikon masjid Lucide "mosque": kubah, menara, sabit, pintu lengkung. */
+.brand-icon{display:grid;place-items:center}
+.brand-icon svg.mosque-icon{width:34px;height:34px}
+.login-brand-icon svg.mosque-icon{width:36px;height:36px}
+.workspace-symbol{display:grid;place-items:center;color:#0B6B4F}
+.workspace-symbol svg.mosque-icon{width:30px;height:30px}
