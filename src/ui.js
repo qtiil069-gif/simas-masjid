@@ -202,6 +202,14 @@
       b.classList.toggle('active', active);
       active ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
     });
+    document.querySelectorAll('#bottom-nav [data-mobile-group]').forEach((b) => {
+      const active =
+        navGroupOf(page) === b.dataset.mobileGroup ||
+        (getComputedStyle($('.nav-wrap')).display === 'none' &&
+          ['kegiatan', 'notulensi', 'ramadhan', 'qurban'].includes(page));
+      b.classList.toggle('active', active);
+      active ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+    });
     closeNavMenus();
     movePill();
     if (previous === page && moduleTabs[page] && previousSection !== section)
@@ -224,6 +232,51 @@
       g.querySelector('.nav-menu').hidden = true;
       g.querySelector('.nav-parent').setAttribute('aria-expanded', 'false');
     });
+    const sheet = $('#mobile-nav-sheet');
+    if (sheet && except !== sheet) {
+      sheet.hidden = true;
+      document
+        .querySelectorAll('[data-mobile-group], #nav .nav-parent')
+        .forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    }
+  }
+  // Di layar kecil dropdown absolut terpotong overflow-x pada #nav (main)
+  // dan navigasi atas disembunyikan (redesign), jadi grup menu dibuka
+  // sebagai panel tetap di atas navigasi bawah yang selalu bisa diketuk.
+  const mobileNav = () => window.innerWidth <= 1023;
+  function toggleMobileGroup(group, anchor) {
+    let sheet = $('#mobile-nav-sheet');
+    if (!sheet) {
+      sheet = document.createElement('div');
+      sheet.id = 'mobile-nav-sheet';
+      sheet.setAttribute('role', 'menu');
+      document.body.append(sheet);
+    }
+    const wasOpen = !sheet.hidden && sheet.dataset.group === group;
+    closeNavMenus();
+    if (wasOpen) return;
+    const nameOf = (id) => menus.find((m) => m[0] === id)?.[1] || id;
+    const section = (label, ids) =>
+      `<p class="mobile-sheet-label">${label}</p>` +
+      ids
+        .filter((id) => menus.some((m) => m[0] === id))
+        .map(
+          (id) =>
+            `<button type="button" role="menuitem" data-page="${id}" class="${id === page ? 'active' : ''}"><span>${nameOf(id)}</span><span class="nav-check" aria-hidden="true">✓</span></button>`,
+        )
+        .join('');
+    let html = section(group === 'kegiatan' ? 'Kegiatan' : 'Lainnya', navGroups[group]);
+    // Bila navigasi atas tidak tampil, menu yang hanya ada di sana
+    // (Kegiatan, Ramadhan, Qurban) ikut disediakan di panel Lainnya.
+    if (group === 'lainnya' && getComputedStyle($('.nav-wrap')).display === 'none')
+      html =
+        section('Kegiatan', navGroups.kegiatan) +
+        section('Menu lain', ['ramadhan', 'qurban']) +
+        html;
+    sheet.innerHTML = html;
+    sheet.dataset.group = group;
+    sheet.hidden = false;
+    anchor.setAttribute('aria-expanded', 'true');
   }
   function uiDialog(title, body) {
     $('#ui-dialog-title').textContent = title;
@@ -360,6 +413,14 @@
   });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button');
+    if (b?.dataset.mobileGroup) {
+      toggleMobileGroup(b.dataset.mobileGroup, b);
+      return;
+    }
+    if (b?.dataset.navGroup && mobileNav()) {
+      toggleMobileGroup(b.dataset.navGroup, b);
+      return;
+    }
     if (b?.dataset.navGroup) {
       const groupEl = b.closest('.nav-group'),
         menuEl = groupEl.querySelector('.nav-menu'),
@@ -369,7 +430,7 @@
       b.setAttribute('aria-expanded', String(open));
       return;
     }
-    if (!e.target.closest('#nav .nav-group')) closeNavMenus();
+    if (!e.target.closest('#nav .nav-group, #mobile-nav-sheet')) closeNavMenus();
     if (b?.id === 'bottom-create') openQuick();
     if (!e.target.closest('.header-right')) {
       $('#account-panel').hidden = true;

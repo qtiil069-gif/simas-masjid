@@ -106,7 +106,7 @@
       hijri++;
     }
     const days = Math.ceil((target - new Date(new Date().toDateString())) / 86400000);
-    return `<section class="ramadhan-card"><small>Menuju</small><h3>Ramadhan ${hijri} H <span aria-hidden="true">☾</span></h3><p>1 Ramadhan ${hijri} H · ${date(target)} <span class="ramadhan-note">(perkiraan KHGT)</span></p><div class="ramadhan-count"><span><strong>${days}</strong><small>Hari lagi</small></span></div><button class="ramadhan-button" data-page="ramadhan">Lihat Agenda Ramadhan →</button></section>`;
+    return `<section class="ramadhan-card"><small>Menuju</small><h3>Ramadhan ${hijri} H</h3><p>1 Ramadhan ${hijri} H · ${date(target)} <span class="ramadhan-note">(perkiraan KHGT)</span></p><div class="ramadhan-count"><span><strong>${days}</strong><small>Hari lagi</small></span></div><button class="ramadhan-button" data-page="ramadhan">Lihat Agenda Ramadhan →</button></section>`;
   }
   dashboard = () => {
     const s = sums(),

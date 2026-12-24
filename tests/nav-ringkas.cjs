@@ -32,6 +32,30 @@ const assert = require('assert/strict');
   assert.match(main, /Saldo Qurban/);
   assert.match(main, /Ramadhan 1448 H/);
   assert(doc.querySelector('#bottom-nav'));
-  console.log('PASS: navigasi ringkas 7 menu, dropdown Kegiatan/Lainnya, penanda aktif, Beranda visual.');
+  // Kartu Ramadhan tanpa ikon bulan
+  assert(!doc.querySelector('.ramadhan-card').textContent.includes('☾'), 'ikon bulan Ramadhan dihapus');
+  // Dropdown mobile: panel tetap, bukan menu absolut yang terpotong overflow
+  Object.defineProperty(a.w, 'innerWidth', { value: 390, configurable: true });
+  parent.click();
+  const sheet = doc.querySelector('#mobile-nav-sheet');
+  assert(sheet && !sheet.hidden, 'sheet Kegiatan terbuka di mobile');
+  assert.deepEqual([...sheet.querySelectorAll('[data-page]')].map((b) => b.dataset.page), ['kegiatan', 'notulensi']);
+  assert.equal(parent.getAttribute('aria-expanded'), 'true');
+  sheet.querySelector('[data-page="notulensi"]').click();
+  assert(sheet.hidden, 'sheet tertutup setelah memilih Notulensi');
+  assert(parent.classList.contains('active'), 'induk Kegiatan aktif (mobile)');
+  // Tombol Lainnya di navigasi bawah membuka dropdown, bukan langsung Inventaris
+  const bottomLainnya = doc.querySelector('#bottom-nav [data-mobile-group="lainnya"]');
+  assert(bottomLainnya, 'bottom Lainnya adalah dropdown');
+  bottomLainnya.click();
+  assert(!sheet.hidden, 'sheet Lainnya terbuka dari bottom nav');
+  assert.deepEqual([...sheet.querySelectorAll('[data-page]')].map((b) => b.dataset.page), ['inventaris', 'pengurus', 'laporan']);
+  bottomLainnya.click();
+  assert(sheet.hidden, 'sheet Lainnya tertutup saat diketuk lagi');
+  bottomLainnya.click();
+  doc.dispatchEvent(new a.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert(sheet.hidden, 'sheet tertutup dengan Escape');
+  Object.defineProperty(a.w, 'innerWidth', { value: 1280, configurable: true });
+  console.log('PASS: navigasi ringkas 7 menu, dropdown Kegiatan/Lainnya desktop+mobile, penanda aktif, Beranda tanpa ikon bulan.');
   a.close();
 })().catch((e) => { console.error(e); process.exitCode = 1; });
