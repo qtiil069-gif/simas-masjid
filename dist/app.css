@@ -4751,9 +4751,11 @@ button:active { transform: translateY(1px); }
 }
 @media print { #mobile-nav-sheet { display: none !important; } }
 
-/* Ikon masjid Lucide "mosque": kubah, menara, sabit, pintu lengkung. */
-.brand-icon{display:grid;place-items:center}
-.brand-icon svg.mosque-icon{width:34px;height:34px}
-.login-brand-icon svg.mosque-icon{width:36px;height:36px}
-.workspace-symbol{display:grid;place-items:center;color:#0B6B4F}
-.workspace-symbol svg.mosque-icon{width:30px;height:30px}
+/* Ikon masjid gambar kiriman Lei: kubah hijau dan menara, ubin putih. */
+.brand-icon{display:grid;place-items:center;background:#fff;border:1px solid #E2E8F0;overflow:hidden}
+.brand-icon .mosque-icon-img{width:40px;height:40px;display:block}
+.login-brand>span.login-brand-icon{background:#fff;overflow:hidden}
+.login-brand-icon .mosque-icon-img{width:42px;height:42px;display:block}
+.workspace-symbol{display:grid;place-items:center;background:#fff;border:1px solid #E2E8F0;border-radius:10px;overflow:hidden}
+.workspace-symbol .mosque-icon-img{width:34px;height:34px;display:block}
+.login-art .login-art-img{width:min(300px,70%);height:auto;display:block;border-radius:24px}

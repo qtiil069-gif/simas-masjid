@@ -44,8 +44,7 @@ if(require.main===module)(async()=>{
  assert.equal(a.w.document.querySelector('#mosque-name').textContent,'Masjid Sabilillah Margomulyo');
  assert.match(a.w.document.querySelector('#mosque-city').textContent,/62356/);
  a.w.testApi.setIdentity({logo_data_url:null});
- assert(!a.w.document.querySelector('#home-link .brand-icon img'));
- assert(a.w.document.querySelector('#home-link .brand-icon svg'));
+ assert.equal(a.w.document.querySelector('#home-link .brand-icon img').getAttribute('src'),'masjid-icon.svg');
  assert(a.w.document.querySelector('#profile-form'));assert(!a.w.document.querySelector('#connect-form'));
  await a.w.testApi.save('assets',null,{name:'Barang uji',quantity:1,condition:'baik'});
  const saved=a.calls.find(c=>c.url.includes('/assets')&&c.opts.method==='POST');assert.equal(JSON.parse(saved.opts.body).mosque_id,'m1');assert.equal(saved.opts.headers.Authorization,'Bearer test-session');
