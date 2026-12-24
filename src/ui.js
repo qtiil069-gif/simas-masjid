@@ -15,6 +15,16 @@
       '<path d="M8 8C5 6 5 3 7 2m9 6c3-2 3-5 1-6M8 9 2 7c0 4 2 5 5 5m9-3 6-2c0 4-2 5-5 5M8 8c2-2 6-2 8 0l1 5-3 6h-4l-3-6 1-5ZM10 19l2 3 2-3"/><path d="M9 12h1m4 0h1m-4 4h2"/>',
     inventaris: icons[4],
     pengurus: icons[5],
+    notulensi:
+      '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/>',
+    ramadhan:
+      '<path d="M20 14A8.5 8.5 0 1 1 10 4a7 7 0 0 0 10 10Z"/><path d="m18 3 .6 1.8L20.5 5.4l-1.9.6L18 7.8l-.6-1.8-1.9-.6 1.9-.6Z"/>',
+    takjil:
+      '<path d="M5 10h14l-1.5 10h-11Z"/><path d="M8 10c0-3 1.5-5 4-5s4 2 4 5M9 15h6"/>',
+    infaq:
+      '<path d="M12 20s-7-4.3-9-9c-1.2-2.8.6-6 3.7-6C9 5 10.8 6.4 12 8c1.2-1.6 3-3 5.3-3 3.1 0 4.9 3.2 3.7 6-2 4.7-9 9-9 9Z"/>',
+    itikaf:
+      '<path d="M4 21v-8a8 8 0 0 1 16 0v8"/><path d="M2 21h20M12 5V3M10 21v-4a2 2 0 0 1 4 0v4"/>',
     laporan: '<path d="M4 20h17M7 16V9m5 7V4m5 12v-6"/>',
     pengaturan: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/>',
   };
@@ -265,18 +275,68 @@
     $('#menu-search').focus();
   }
   function openQuick() {
-    const entries = [
-      ['events', 'Kegiatan baru', 'kegiatan'],
-      ['finance_transactions', 'Transaksi kas', 'keuangan'],
-      ['assets', 'Inventaris', 'inventaris'],
-      ['zakat_people', 'Muzakki / Mustahik', 'zakat'],
-      ['zakat_entries', 'Transaksi zakat', 'zakat'],
-      ['qurban_people', 'Peserta qurban', 'qurban'],
-      ['qurban_distribution', 'Distribusi', 'qurban'],
-    ].filter(([t]) => permitted(t));
+    // [jenis, nama, ikon, halaman, tab, tabel izin] — tab hanya untuk menu bertab.
+    const groups = [
+      [
+        'Masjid & Kegiatan',
+        [
+          ['events', 'Kegiatan baru', 'kegiatan', 'kegiatan'],
+          ['meeting_minutes', 'Notulensi Rapat', 'notulensi', 'notulensi', 'meeting_minutes'],
+          ['finance_transactions', 'Transaksi kas', 'keuangan', 'keuangan'],
+          ['assets', 'Inventaris', 'inventaris', 'inventaris'],
+          ['memberships', 'Pengurus', 'pengurus', 'pengurus'],
+        ],
+      ],
+      [
+        'Ramadhan',
+        [
+          ['ramadhan_records', 'Jadwal & Petugas', 'ramadhan', 'ramadhan', 'ramadhan_jadwal'],
+          ['ramadhan_records', 'Takjil & Buka Bersama', 'takjil', 'ramadhan', 'ramadhan_takjil'],
+          ['ramadhan_records', 'Infaq Ramadhan', 'infaq', 'ramadhan', 'ramadhan_infaq'],
+          ['ramadhan_records', "I'tikaf & Sahur", 'itikaf', 'ramadhan', 'ramadhan_itikaf'],
+        ],
+      ],
+      [
+        'Zakat',
+        [
+          ['zakat_people', 'Muzakki / Mustahik', 'zakat', 'zakat', 'zakat_people'],
+          ['zakat_receipts', 'Penerimaan Zakat', 'zakat', 'zakat', 'zakat_receipts', 'zakat_entries'],
+          [
+            'zakat_distributions',
+            'Penyaluran Zakat',
+            'zakat',
+            'zakat',
+            'zakat_distributions',
+            'zakat_entries',
+          ],
+        ],
+      ],
+      [
+        'Qurban',
+        [
+          ['qurban_people', 'Shohibul Qurban', 'qurban', 'qurban', 'qurban_people'],
+          ['qurban_cash', 'Kas Qurban', 'keuangan', 'qurban', 'qurban_cash'],
+          ['qurban_distribution', 'Distribusi Qurban', 'qurban', 'qurban', 'qurban_distribution'],
+        ],
+      ],
+    ]
+      .map(([name, entries]) => [name, entries.filter(([t, , , , , izin]) => permitted(izin || t))])
+      .filter(([, entries]) => entries.length);
     uiDialog(
       'Catat amanah baru',
-      `<p class="dialog-hint">Pilih data yang ingin Anda tambahkan.</p><div class="quick-grid">${entries.map(([t, n, p]) => `<button data-quick-type="${t}">${svgIcon(p)}<strong>${n}</strong><span>Tambah data ↗</span></button>`).join('') || '<p>Peran Anda memiliki akses baca.</p>'}</div>`,
+      `<p class="dialog-hint">Pilih data yang ingin Anda tambahkan.</p>${
+        groups
+          .map(
+            ([name, entries]) =>
+              `<section class="quick-group"><h3>${name}</h3><div class="quick-grid">${entries
+                .map(
+                  ([t, n, icon, p, s]) =>
+                    `<button data-quick-type="${t}" data-quick-page="${p}"${s ? ` data-quick-section="${s}"` : ''}>${svgIcon(icon)}<strong>${n}</strong><span>Tambah data ↗</span></button>`,
+                )
+                .join('')}</div></section>`,
+          )
+          .join('') || '<p>Peran Anda memiliki akses baca.</p>'
+      }`,
     );
   }
   function openEvent(id) {
@@ -354,7 +414,14 @@
     if (b.dataset.quickType) {
       $('#ui-dialog').close();
       const t = b.dataset.quickType;
-      if (extraTables.includes(t)) fillModuleForm(t);
+      if (b.dataset.quickPage) page = b.dataset.quickPage;
+      if (b.dataset.quickSection) section = b.dataset.quickSection;
+      render();
+      window.scrollTo(0, 0);
+      if (t === 'meeting_minutes') minutesForm();
+      else if (t === 'memberships') officerForm();
+      else if (extraTables.includes(t) || ['zakat_receipts', 'zakat_distributions'].includes(t))
+        fillModuleForm(t);
       else showForm(t);
     }
   });

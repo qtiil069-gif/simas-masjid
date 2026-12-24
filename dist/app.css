@@ -1997,6 +1997,20 @@ footer span:last-child {
   color: #82937c;
   margin-bottom: 15px;
 }
+#ui-dialog:has(.quick-group) {
+  width: min(640px, 94vw);
+  max-width: 640px;
+}
+.quick-group + .quick-group {
+  margin-top: 18px;
+}
+.quick-group h3 {
+  font: 700 11px Manrope;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #82937c;
+  margin: 0 0 9px;
+}
 .quick-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
