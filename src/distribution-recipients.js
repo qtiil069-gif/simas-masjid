@@ -484,7 +484,7 @@
     const kind = $('#module-filter')?.value || distributionAudience;
     if (['shohibul', 'penerima'].includes(kind)) return downloadDistributionTemplate(kind);
     uiDialog(
-      'Download Template Distribusi',
+      'Unduh Template Distribusi',
       '<p>Pilih template sesuai penerima distribusi.</p><div class="quick-grid"><button id="template-shohibul">Shohibul Qurban</button><button id="template-community">Masyarakat / Penerima Qurban</button></div>',
     );
     $('#template-shohibul').onclick = () => {

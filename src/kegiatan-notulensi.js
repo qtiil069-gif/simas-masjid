@@ -122,7 +122,7 @@
         ? '<div class="panel empty">Notulensi rapat hanya dapat diakses oleh admin, bendahara, dan takmir.</div>'
         : `<div class="stats">${stat('Total notulensi', rows.length, 'Seluruh arsip rapat', '▤')}${stat('Rapat tahun ' + year, rows.filter((r) => String(r.meeting_date).startsWith(String(year))).length, 'Tercatat tahun ini', '▦')}${stat('Ada tindak lanjut', rows.filter((r) => (r.follow_up || '').trim()).length, 'Notulensi dengan tindak lanjut', '✓')}</div>` +
           `<section class="panel"><div class="panel-head"><div><h3>Daftar Notulensi Rapat</h3><p>Terbaru di atas · klik Edit untuk koreksi</p></div>${canEditMinutes() ? '<button class="primary" id="minutes-add">＋ Tambah notulensi</button>' : ''}</div>` +
-          `<div class="toolbar"><input id="module-search" aria-label="Cari notulensi" placeholder="Cari judul, pimpinan, peserta, keputusan…"><button class="secondary" id="module-xlsx">Ekspor ▾</button><button class="secondary" id="minutes-template">↓ Download Template</button>${canEditMinutes() ? '<button class="secondary" id="minutes-import">↑ Import Excel</button>' : ''}</div><div id="module-list"></div></section>` +
+          `<div class="toolbar"><input id="module-search" aria-label="Cari notulensi" placeholder="Cari judul, pimpinan, peserta, keputusan…"><button class="secondary" id="module-xlsx">Ekspor ▾</button><button class="secondary" id="minutes-template">↓ Unduh Template</button>${canEditMinutes() ? '<button class="secondary" id="minutes-import">↑ Impor Excel</button>' : ''}</div><div id="module-list"></div></section>` +
           '<div class="note">Tindak lanjut tuliskan siapa mengerjakan apa dan batas waktunya, supaya mudah dipantau pada rapat berikutnya.</div>')
     );
   };

@@ -4347,3 +4347,209 @@ dialog::backdrop { backdrop-filter: none; }
 .table-pager { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 22px; font-size: 11px; color: #68796d; }
 tbody tr { content-visibility: auto; contain-intrinsic-size: auto 49px; }
 @media print { tbody tr { content-visibility: visible; } .table-pager { display: none !important; } }
+
+/* ===== Visual terpilih 24/12/2026: krem terang + hijau zamrud, menu ringkas 7 =====
+   Satu lapisan gaya final di atas CSS warisan; tanpa blur berat agar perpindahan
+   menu tetap mulus. Sisa slop yang sengaja tidak disentuh: CSS warisan berlapis
+   di atas (menghapusnya butuh cek visual per menu tersendiri) dan rantai
+   timpa-fungsi JS penopang zakat/qurban/ramadhan/notulensi. */
+:root {
+  --green: #0e7a5f;
+  --dark: #0b3d2e;
+  --muted: #6b7a70;
+  --line: #e7e2d5;
+  --bg: #faf7ef;
+  --ink: #17352a;
+  --yellow: #f2c651;
+}
+body {
+  background: #faf7ef;
+  color: var(--ink);
+  font-size: 14px;
+}
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: auto;
+  min-height: 72px;
+  padding: 10px 28px;
+  background: #fdfbf5;
+  border-bottom: 1px solid var(--line);
+  gap: 18px;
+}
+.brand { letter-spacing: 0; font-size: 20px; color: var(--dark); text-decoration: none; }
+.brand-icon { background: #0e7a5f; border-radius: 10px; width: 42px; height: 42px; }
+.brand-icon svg { stroke: #fff; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.brand-text { display: grid; line-height: 1.1; }
+.brand-text strong { font-size: 19px; letter-spacing: .4px; color: #0b5c46; }
+.brand-text small { font-size: 10.5px; color: var(--muted); font-weight: 500; }
+.nav-wrap { max-width: none; overflow: visible; }
+#nav { overflow: visible; gap: 4px; justify-content: center; }
+#nav > button, #nav .nav-parent {
+  padding: 9px 15px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #24473a;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#nav > button:hover:not(.active), #nav .nav-parent:hover:not(.active) { background: #eaf3ec; }
+#nav > button.active, #nav .nav-parent.active { background: #0e7a5f; color: #fff; }
+#nav-pill { display: none; }
+.nav-group { position: relative; display: inline-flex; }
+.nav-caret { margin-left: 5px; font-size: 11px; }
+.nav-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 220px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 18px 44px #0b3d2e22;
+  padding: 7px;
+  z-index: 60;
+  display: grid;
+  gap: 2px;
+}
+.nav-menu[hidden] { display: none; }
+.nav-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #24473a;
+  cursor: pointer;
+  text-align: left;
+}
+.nav-menu button:hover { background: #eef6f0; }
+.nav-menu button.active { background: #e3f1e7; color: #0b5c46; }
+.nav-check { color: #0e7a5f; visibility: hidden; }
+.nav-menu button.active .nav-check { visibility: visible; }
+.header-action { background: #fff; border: 1px solid var(--line); color: #24473a; }
+#global-search { width: auto; border-radius: 999px; padding: 0 14px; gap: 7px; display: inline-flex; }
+.header-search-label { font-size: 13px; color: var(--muted); }
+.header-create { background: #0e7a5f; color: #fff; border-color: transparent; }
+.header-create:hover { background: #0b6a52; }
+.workspace-chip { background: #fff; border: 1px solid var(--line); }
+.profile-toggle { background: #dcefe2; color: #0b5c46; border: 1px solid var(--line); }
+.shell { margin-left: 28px; margin-right: 28px; }
+.breadcrumb { display: none; }
+main { padding-top: 22px; }
+.page-top h1 { font-size: 32px; letter-spacing: -0.6px; color: #123528; }
+.page-top p { font-size: 13.5px; color: var(--muted); }
+.panel, .overview-card, .fund-summary, .content-card, .stat {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 8px 26px #0b3d2e0d;
+}
+.primary { background: #0e7a5f !important; color: #fff !important; border-radius: 999px; }
+.primary:hover { background: #0b6a52 !important; }
+.secondary { background: #fff; border: 1px solid #cfe0d4; color: #0b5c46; border-radius: 999px; }
+.link { color: #0e7a5f; font-weight: 700; }
+.overview-cards { gap: 16px; }
+.overview-card { padding: 20px; }
+.overview-card-top span:first-child { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.overview-symbol {
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #e3f1e7; color: #0e7a5f;
+}
+.overview-symbol svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.card-gold .overview-symbol { background: #fdf0d3; color: #a97b12; }
+.card-blue .overview-symbol { background: #e6eefb; color: #3565a8; }
+.card-peach .overview-symbol { background: #fdeadd; color: #b35c1e; }
+.overview-card > strong { font-size: 25px; color: #123528; letter-spacing: -0.4px; }
+.overview-card > small { color: var(--muted); font-size: 12px; }
+.overview-main-visual { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr) minmax(250px, .85fr); gap: 16px; align-items: stretch; }
+.ramadhan-card {
+  background: linear-gradient(150deg, #0d6e54, #083d2e);
+  color: #eafff3;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 14px 34px #083d2e33;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.ramadhan-card small { color: #bfe6d2; font-weight: 600; }
+.ramadhan-card h3 { margin: 0; font-size: 25px; }
+.ramadhan-card p { margin: 0; color: #d7f2e2; font-size: 12.5px; }
+.ramadhan-note { opacity: .8; }
+.ramadhan-count { display: flex; margin: 10px 0; }
+.ramadhan-count span {
+  background: #ffffff1f; border: 1px solid #ffffff33; border-radius: 14px;
+  padding: 12px 20px; display: grid; text-align: center;
+}
+.ramadhan-count strong { font-size: 34px; line-height: 1; }
+.ramadhan-button {
+  margin-top: auto; background: #fff; color: #0b5c46; border: 0; border-radius: 999px;
+  padding: 11px 16px; font-weight: 800; cursor: pointer;
+}
+table th { background: #eef6f0; color: #33584a; }
+.badge { background: #e3f1e7; color: #0b5c46; border-radius: 999px; }
+input, select, textarea { border-color: #d8e2d8; border-radius: 10px; background: #fff; }
+#bottom-nav { display: none; }
+@media (max-width: 1180px) {
+  .overview-main-visual { grid-template-columns: 1fr 1fr; }
+  .ramadhan-card { grid-column: span 2; }
+  .workspace-chip { display: none; }
+  .header-search-label { display: none; }
+  #global-search { width: 36px; padding: 0; justify-content: center; }
+}
+@media (max-width: 900px) {
+  .app-header { padding: 8px 14px; flex-wrap: wrap; }
+  .nav-wrap { order: 3; flex-basis: 100%; }
+  #nav { justify-content: flex-start; overflow-x: auto; padding-bottom: 4px; }
+  .nav-menu { left: 0; transform: none; }
+  .shell { margin-left: 12px; margin-right: 12px; }
+  .page-top h1 { font-size: 25px; }
+}
+@media (max-width: 760px) {
+  body { padding-bottom: 76px; }
+  #bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 10px; right: 10px; bottom: 10px;
+    z-index: 50;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 16px 40px #0b3d2e26;
+    padding: 7px 4px;
+  }
+  #bottom-nav button {
+    border: 0; background: transparent; color: #5c7166; font-size: 10.5px; font-weight: 700;
+    display: grid; gap: 2px; place-items: center; padding: 6px 2px; border-radius: 14px; cursor: pointer;
+  }
+  #bottom-nav button span { font-size: 19px; line-height: 1; }
+  #bottom-nav button.active { color: #0e7a5f; background: #e9f5ec; }
+  #bottom-create span {
+    background: #0e7a5f; color: #fff; width: 38px; height: 38px; border-radius: 50%;
+    display: grid; place-items: center; margin-top: -18px; box-shadow: 0 8px 20px #0e7a5f55;
+  }
+  .overview-main-visual { grid-template-columns: 1fr; }
+  .ramadhan-card { grid-column: auto; }
+  body.auth-locked #bottom-nav { display: none; }
+}
+@media print {
+  #bottom-nav, .nav-menu { display: none !important; }
+}
+.page-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.page-top > div:first-child { flex: 1 1 420px; min-width: 0; }
+.page-top .overview-actions, .page-top .page-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.toolbar .secondary, .toolbar .primary { border-radius: 999px; }
+.module-tabs button { border-radius: 999px; font-weight: 700; }
+.module-tabs button.selected { background: #0e7a5f; color: #fff; }

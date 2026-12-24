@@ -96,21 +96,37 @@
   function overviewCard(label, value, note, color, icon) {
     return `<section class="overview-card ${color}"><div class="overview-card-top"><span>${label}</span><span class="overview-symbol">${svgIcon(icon)}</span></div><strong>${value}</strong><small>${note}</small></section>`;
   }
+  function ramadhanCountdown() {
+    // 1 Ramadhan 1448 H diperkirakan 8 Februari 2027 (KHGT Muhammadiyah);
+    // sesudah lewat, maju perkiraan tahun Hijriah berikutnya (+354 hari).
+    let target = new Date(2027, 1, 8),
+      hijri = 1448;
+    while (target < new Date(new Date().toDateString())) {
+      target = new Date(target.getTime() + 354 * 86400000);
+      hijri++;
+    }
+    const days = Math.ceil((target - new Date(new Date().toDateString())) / 86400000);
+    return `<section class="ramadhan-card"><small>Menuju</small><h3>Ramadhan ${hijri} H <span aria-hidden="true">☾</span></h3><p>1 Ramadhan ${hijri} H · ${date(target)} <span class="ramadhan-note">(perkiraan KHGT)</span></p><div class="ramadhan-count"><span><strong>${days}</strong><small>Hari lagi</small></span></div><button class="ramadhan-button" data-page="ramadhan">Lihat Agenda Ramadhan →</button></section>`;
+  }
   dashboard = () => {
     const s = sums(),
       fin = ['admin', 'takmir', 'bendahara'].includes(role),
       ev = db.events
         .filter((e) => new Date(e.starts_at) >= new Date())
         .sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
-      v = allowedModule() ? totals(dashboardYear) : null;
+      v = allowedModule() ? totals(dashboardYear) : null,
+      zakatRecipients = v
+        ? scoped('zakat_entries', dashboardYear).filter((r) => r.direction === 'distribution').length
+        : 0,
+      next = ev[0];
     return (
       top(
-        'Ringkasan masjid',
-        'Assalamu’alaikum. Semua amanah, dalam satu pandangan.',
-        `<div class="overview-actions"><span class="date">${date(new Date())}</span>${permitted('finance_transactions') ? '<button class="primary" data-add="finance_transactions">＋ Catat transaksi</button>' : ''}</div>`,
+        'Assalamu’alaikum, Pengurus Masjid Sabilillah',
+        `${date(new Date())} · Berikut ringkasan pengelolaan masjid hari ini.`,
+        `<div class="overview-actions"><button class="secondary" data-page="laporan">Lihat Laporan →</button>${permitted('finance_transactions') ? '<button class="primary" data-add="finance_transactions">＋ Catat transaksi</button>' : ''}</div>`,
       ) +
-      `<div class="overview-cards">${overviewCard('Saldo kas masjid', fin ? money(s.balance) : 'Akses terbatas', 'Kas umum · seluruh transaksi', 'card-gold', 'keuangan')}${overviewCard('Total penerimaan', fin ? money(s.income) : 'Terbatas', 'Dana kas umum yang diterima', 'card-green', 'laporan')}${overviewCard('Total pengeluaran', fin ? money(s.expense) : 'Terbatas', 'Operasional & kegiatan masjid', 'card-blue', 'keuangan')}${overviewCard('Agenda mendatang', ev.length + ' kegiatan', 'Terjadwal di kalender masjid', 'card-peach', 'kegiatan')}</div>
- <div class="overview-main"><section class="panel overview-trend"><div class="panel-head"><div><span class="dashboard-eyebrow">KEUANGAN UTAMA</span><h3>Arus kas masjid</h3></div><button class="link" data-page="keuangan">Lihat keuangan ↗</button></div>${fin ? cashTrend() : '<div class="empty">Akses keuangan terbatas.</div>'}</section><section class="panel overview-agenda"><div class="panel-head"><div><span class="dashboard-eyebrow">KEGIATAN JAMAAH</span><h3>Agenda terdekat</h3></div><button class="link" data-page="kegiatan">Semua ↗</button></div>${eventRows(ev.slice(0, 3))}<div class="overview-quick">${permitted('events') ? '<button class="secondary" data-add="events">＋ Buat kegiatan</button>' : ''}<button class="secondary" data-page="laporan">Laporan ↗</button></div></section></div>
+      `<div class="overview-cards">${overviewCard('Saldo Kas', fin ? money(s.balance) : 'Akses terbatas', 'Kas umum · seluruh transaksi', 'card-gold', 'keuangan')}${overviewCard('Zakat Tersalurkan', v ? money(v.zOut) : 'Akses terbatas', v ? `${zakatRecipients} penerima · ${fmt(v.riceOut)} kg fitrah` : 'Khusus pengurus zakat', 'card-green', 'zakat')}${overviewCard('Saldo Qurban', v ? money(v.qIn - v.qOut) : 'Akses terbatas', v ? `Perolehan ${money(v.qIn)}` : 'Khusus pengurus qurban', 'card-blue', 'qurban')}${overviewCard('Kegiatan Terdekat', next ? esc(next.title) : 'Belum ada agenda', next ? `${date(next.starts_at)} · ${new Date(next.starts_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB` : 'Jadwalkan kegiatan masjid', 'card-peach', 'kegiatan')}</div>
+ <div class="overview-main overview-main-visual"><section class="panel overview-trend"><div class="panel-head"><div><h3>Arus Kas</h3><p>6 bulan terakhir</p></div><button class="link" data-page="keuangan">Lihat keuangan ↗</button></div>${fin ? cashTrend() : '<div class="empty">Akses keuangan terbatas.</div>'}</section><section class="panel overview-agenda"><div class="panel-head"><div><h3>Kegiatan Mendatang</h3></div><button class="link" data-page="kegiatan">Lihat Semua ↗</button></div>${eventRows(ev.slice(0, 3))}<div class="overview-quick">${permitted('events') ? '<button class="secondary" data-add="events">＋ Buat kegiatan</button>' : ''}<button class="secondary" data-page="laporan">Laporan ↗</button></div></section>${ramadhanCountdown()}</div>
  ${v ? `<div class="dashboard-section-heading"><div><h2>Amanah zakat & qurban</h2><p>Dana khusus dikelola terpisah dari kas umum · ${yearLabel(dashboardYear)}</p></div><button class="link" data-page="laporan">Lihat laporan ↗</button></div><div class="fund-summary-grid">${fundSummary('zakat', v)}${fundSummary('qurban', v)}</div>${moduleBanner()}<div class="fund-chart-grid">${fundChartPanel('zakat')}${fundChartPanel('qurban')}</div>` : ''}
  <section class="panel"><div class="panel-head"><div><span class="dashboard-eyebrow">CATATAN KAS UMUM</span><h3>Transaksi terbaru</h3></div><button class="link" data-page="keuangan">Semua transaksi ↗</button></div>${fin ? txTable([...db.finance_transactions].sort((a, b) => b.occurred_on.localeCompare(a.occurred_on)).slice(0, 5)) : '<div class="empty">Akses keuangan terbatas.</div>'}</section>`
     );

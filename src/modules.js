@@ -49,8 +49,36 @@
   };
   menus.splice(3, 0, ['zakat', 'Zakat'], ['qurban', 'Qurban']);
   menus.push(['laporan', 'Laporan']);
+  // Navigasi ringkas 7 menu (visual terpilih): Notulensi di dalam Kegiatan,
+  // Inventaris/Pengurus/Laporan di dalam Lainnya. `menus` tetap daftar halaman
+  // lengkap untuk breadcrumb & pencarian; yang diringkas hanya tampilannya.
+  const navGroups = {
+    kegiatan: ['kegiatan', 'notulensi'],
+    lainnya: ['inventaris', 'pengurus', 'laporan'],
+  };
+  const navGroupOf = (id) =>
+    Object.keys(navGroups).find((g) => navGroups[g].includes(id)) || null;
   function paintNav() {
-    $('#nav').innerHTML = menus.map(([id, name]) => `<button data-page="${id}">${name}</button>`).join('');
+    const nameOf = (id) => menus.find((m) => m[0] === id)?.[1] || id;
+    const item = (id) =>
+      `<button data-page="${id}" aria-label="${nameOf(id)}">${nameOf(id)}</button>`;
+    const group = (id, label) =>
+      `<span class="nav-group"><button type="button" class="nav-parent" data-nav-group="${id}" aria-haspopup="true" aria-expanded="false">${label}<span class="nav-caret" aria-hidden="true">▾</span></button><span class="nav-menu" role="menu" hidden>${navGroups[id]
+        .filter((child) => menus.some((m) => m[0] === child))
+        .map(
+          (child) =>
+            `<button data-page="${child}" role="menuitem"><span class="nav-menu-label">${nameOf(child)}</span><span class="nav-check" aria-hidden="true">✓</span></button>`,
+        )
+        .join('')}</span></span>`;
+    $('#nav').innerHTML = [
+      item('dashboard'),
+      item('keuangan'),
+      group('kegiatan', 'Kegiatan'),
+      item('ramadhan'),
+      item('zakat'),
+      item('qurban'),
+      group('lainnya', 'Lainnya'),
+    ].join('');
   }
   paintNav();
   function ensureModules() {
@@ -177,7 +205,7 @@
       moduleBanner() +
       (!allowedModule()
         ? '<div class="panel empty">Data jamaah hanya dapat diakses oleh admin, bendahara, dan takmir.</div>'
-        : `<div class="stats">${q ? stat('Kas qurban', money(v.qIn - v.qOut), 'Penerimaan dikurangi pengeluaran', '▣') + stat('Shohibul qurban', scoped('qurban_people').length, 'Peserta tahun pilihan + arsip lama', '♧') + stat('Kupon diambil', v.collected + ' / ' + v.coupons, 'Konfirmasi serah terima', '✓') + stat('Daging disalurkan', fmt(v.kg) + ' kg', 'Hanya kupon yang sudah diambil', '↗') : stat('Penerimaan zakat', money(v.zIn), 'Fitrah dan mal · uang', '↙') + stat('Penyaluran zakat', money(v.zOut), 'Fitrah dan mal · uang', '↗') + stat('Sisa dana zakat', money(v.zIn - v.zOut), 'Kas zakat terpisah dari kas umum', '▣') + stat('Sisa beras', fmt(v.riceIn - v.riceOut) + ' kg', 'Beras masuk dikurangi tersalur', '◇')}</div>${false ? '<div class="note">Alokasi kupon melebihi berat daging yang dicatat. Periksa data hewan dan pembagian sebelum distribusi.</div>' : ''}${!q && (v.zOut > v.zIn || v.riceOut > v.riceIn) ? '<div class="note">Terdapat saldo negatif pada rekap. Periksa kelengkapan catatan penerimaan dan penyaluran.</div>' : ''}<div class="module-tabs">${moduleTabs[page].map((t) => `<button class="${section === t ? 'selected' : ''}" data-tab="${t}">${tableNames[t]}</button>`).join('')}</div><section class="panel"><div class="panel-head"><div><h3>${tableNames[section]}</h3><p>${section === 'zakat_people' ? 'Master jamaah · tidak dibatasi tahun' : section === 'qurban_people' ? 'Peserta tahun ' + yearLabel(season) + ' · termasuk arsip lama' : 'Catatan tahun ' + yearLabel(season)}</p></div>${moduleEdit() && !moduleError && !['qurban_animals', 'qurban_shares'].includes(section) ? `<button class="primary" data-module-add="${section}">＋ Tambah data</button>` : ''}</div><div class="toolbar"><input id="module-search" aria-label="Cari data modul" placeholder="Cari nama, nomor kupon, atau keterangan…">${section === 'zakat_people' ? '<select id="module-filter" aria-label="Jenis jamaah"><option value="">Semua jamaah</option><option value="muzakki">Muzakki</option><option value="mustahik">Mustahik</option></select>' : section === 'qurban_distribution' ? '<select id="module-filter" aria-label="Status kupon"><option value="">Semua kupon</option><option value="pending">Belum diambil</option><option value="collected">Sudah diambil</option></select>' : ''}<button class="secondary" id="module-xlsx">Ekspor ▾</button>${!q || ['qurban_distribution', 'qurban_people'].includes(section) ? `<button class="secondary" id="zakat-template">↓ Download Template</button>${moduleEdit() && !moduleError ? '<button class="secondary" id="zakat-import">↑ Import Excel</button>' : ''}` : ''}</div><div id="module-list"></div></section><div class="note">${q ? 'Kas qurban otomatis merekap nominal setoran Shohibul Qurban. Catatan kas lama tetap dihitung; peserta lama tidak dikonversi otomatis. Daftar hewan dan peserta per hewan disusun otomatis; catatan lama tetap tersedia.' : 'Nominal uang dan berat beras dicatat terpisah. Besaran zakat mengikuti ketetapan panitia; aplikasi tidak menghitung kewajiban zakat secara otomatis.'} Gunakan Edit untuk koreksi atau Hapus untuk menghapus catatan yang tidak digunakan lagi.</div>`)
+        : `<div class="stats">${q ? stat('Kas qurban', money(v.qIn - v.qOut), 'Penerimaan dikurangi pengeluaran', '▣') + stat('Shohibul qurban', scoped('qurban_people').length, 'Peserta tahun pilihan + arsip lama', '♧') + stat('Kupon diambil', v.collected + ' / ' + v.coupons, 'Konfirmasi serah terima', '✓') + stat('Daging disalurkan', fmt(v.kg) + ' kg', 'Hanya kupon yang sudah diambil', '↗') : stat('Penerimaan zakat', money(v.zIn), 'Fitrah dan mal · uang', '↙') + stat('Penyaluran zakat', money(v.zOut), 'Fitrah dan mal · uang', '↗') + stat('Sisa dana zakat', money(v.zIn - v.zOut), 'Kas zakat terpisah dari kas umum', '▣') + stat('Sisa beras', fmt(v.riceIn - v.riceOut) + ' kg', 'Beras masuk dikurangi tersalur', '◇')}</div>${false ? '<div class="note">Alokasi kupon melebihi berat daging yang dicatat. Periksa data hewan dan pembagian sebelum distribusi.</div>' : ''}${!q && (v.zOut > v.zIn || v.riceOut > v.riceIn) ? '<div class="note">Terdapat saldo negatif pada rekap. Periksa kelengkapan catatan penerimaan dan penyaluran.</div>' : ''}<div class="module-tabs">${moduleTabs[page].map((t) => `<button class="${section === t ? 'selected' : ''}" data-tab="${t}">${tableNames[t]}</button>`).join('')}</div><section class="panel"><div class="panel-head"><div><h3>${tableNames[section]}</h3><p>${section === 'zakat_people' ? 'Master jamaah · tidak dibatasi tahun' : section === 'qurban_people' ? 'Peserta tahun ' + yearLabel(season) + ' · termasuk arsip lama' : 'Catatan tahun ' + yearLabel(season)}</p></div>${moduleEdit() && !moduleError && !['qurban_animals', 'qurban_shares'].includes(section) ? `<button class="primary" data-module-add="${section}">＋ Tambah data</button>` : ''}</div><div class="toolbar"><input id="module-search" aria-label="Cari data modul" placeholder="Cari nama, nomor kupon, atau keterangan…">${section === 'zakat_people' ? '<select id="module-filter" aria-label="Jenis jamaah"><option value="">Semua jamaah</option><option value="muzakki">Muzakki</option><option value="mustahik">Mustahik</option></select>' : section === 'qurban_distribution' ? '<select id="module-filter" aria-label="Status kupon"><option value="">Semua kupon</option><option value="pending">Belum diambil</option><option value="collected">Sudah diambil</option></select>' : ''}<button class="secondary" id="module-xlsx">Ekspor ▾</button>${!q || ['qurban_distribution', 'qurban_people'].includes(section) ? `<button class="secondary" id="zakat-template">↓ Unduh Template</button>${moduleEdit() && !moduleError ? '<button class="secondary" id="zakat-import">↑ Impor Excel</button>' : ''}` : ''}</div><div id="module-list"></div></section><div class="note">${q ? 'Kas qurban otomatis merekap nominal setoran Shohibul Qurban. Catatan kas lama tetap dihitung; peserta lama tidak dikonversi otomatis. Daftar hewan dan peserta per hewan disusun otomatis; catatan lama tetap tersedia.' : 'Nominal uang dan berat beras dicatat terpisah. Besaran zakat mengikuti ketetapan panitia; aplikasi tidak menghitung kewajiban zakat secara otomatis.'} Gunakan Edit untuk koreksi atau Hapus untuk menghapus catatan yang tidak digunakan lagi.</div>`)
     );
   }
   function reportRows(t, rows = scoped(t)) {

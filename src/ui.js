@@ -30,13 +30,11 @@
   };
   const svgIcon = (id) =>
     `<svg viewBox="0 0 24 24" aria-hidden="true">${uiIcons[id] || uiIcons.dashboard}</svg>`;
-  $('#nav').innerHTML = menus
-    .map(([id, name]) => `<button data-page="${id}" aria-label="${name}">${name}</button>`)
-    .join('');
+  // Navigasi dirender paintNav() (modules.js) sebagai 7 menu ringkas.
   let pillAnimation = null,
     pillTarget = '';
   function movePill() {
-    const active = $('#nav button.active'),
+    const active = $('#nav > button.active, #nav .nav-parent.active'),
       pill = $('#nav-pill'),
       wrap = $('.nav-wrap');
     if (!active) {
@@ -63,7 +61,7 @@
   $('#nav').addEventListener('scroll', movePill, { passive: true });
   $('#nav').addEventListener('keydown', (e) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
-    const buttons = [...$('#nav').querySelectorAll('button')],
+    const buttons = [...$('#nav').querySelectorAll(':scope > button, .nav-parent')],
       i = buttons.indexOf(document.activeElement);
     if (i < 0) return;
     e.preventDefault();
@@ -187,12 +185,6 @@
       }
     }
     bindDashboard();
-    if (page === 'dashboard') {
-      const tag = document.createElement('div');
-      tag.className = 'dashboard-greeting';
-      tag.textContent = 'RUANG KELOLA MASJID';
-      $('.page-top > div').prepend(tag);
-    }
     $('#main').dataset.page = page;
     $('#breadcrumb').insertAdjacentHTML(
       'beforeend',
@@ -200,13 +192,17 @@
     );
     $('#account-panel').hidden = true;
     $('#profile-toggle').setAttribute('aria-expanded', 'false');
-    document.querySelectorAll('[data-page]').forEach((b) => {
+    document.querySelectorAll('#nav [data-page], #bottom-nav [data-page]').forEach((b) => {
       const active = b.dataset.page === page;
-      if (b.closest('#nav')) {
-        b.classList.toggle('active', active);
-        active ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
-      }
+      b.classList.toggle('active', active);
+      active ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
     });
+    document.querySelectorAll('#nav .nav-parent').forEach((b) => {
+      const active = navGroupOf(page) === b.dataset.navGroup;
+      b.classList.toggle('active', active);
+      active ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+    });
+    closeNavMenus();
     movePill();
     if (previous === page && moduleTabs[page] && previousSection !== section)
       enterPage($('#module-list')?.closest('.panel'));
@@ -214,7 +210,7 @@
       uiPreviousPage = page;
       window.scrollTo({ top: 0, behavior: 'instant' });
       enterPage();
-      const active = $('#nav button.active');
+      const active = $('#nav > button.active, #nav .nav-parent.active');
       if (active)
         $('#nav').scrollTo?.({
           left: Math.max(0, active.offsetLeft - $('#nav').clientWidth / 2 + active.offsetWidth / 2),
@@ -222,6 +218,13 @@
         });
     }
   };
+  function closeNavMenus(except = null) {
+    document.querySelectorAll('#nav .nav-group').forEach((g) => {
+      if (g === except) return;
+      g.querySelector('.nav-menu').hidden = true;
+      g.querySelector('.nav-parent').setAttribute('aria-expanded', 'false');
+    });
+  }
   function uiDialog(title, body) {
     $('#ui-dialog-title').textContent = title;
     $('#ui-dialog-body').innerHTML = body;
@@ -346,6 +349,7 @@
   };
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      closeNavMenus();
       $('#account-panel').hidden = true;
       $('#profile-toggle').setAttribute('aria-expanded', 'false');
     }
@@ -356,6 +360,17 @@
   });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button');
+    if (b?.dataset.navGroup) {
+      const groupEl = b.closest('.nav-group'),
+        menuEl = groupEl.querySelector('.nav-menu'),
+        open = menuEl.hidden;
+      closeNavMenus(groupEl);
+      menuEl.hidden = !open;
+      b.setAttribute('aria-expanded', String(open));
+      return;
+    }
+    if (!e.target.closest('#nav .nav-group')) closeNavMenus();
+    if (b?.id === 'bottom-create') openQuick();
     if (!e.target.closest('.header-right')) {
       $('#account-panel').hidden = true;
       $('#profile-toggle').setAttribute('aria-expanded', 'false');
