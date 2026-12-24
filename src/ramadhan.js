@@ -261,9 +261,9 @@
           `<div class="module-tabs">${moduleTabs.ramadhan.map((t) => `<button class="${section === t ? 'selected' : ''}" data-tab="${t}">${tableNames[t]}</button>`).join('')}</div>` +
           `<section class="panel"><div class="panel-head"><div><h3>${tableNames[section]}</h3><p>Catatan tahun ${yearLabel(season)}</p></div>` +
           (moduleEdit() && !moduleError && section !== 'ramadhan_laporan'
-            ? `<button class="primary" data-module-add="ramadhan_records">＋ Tambah data</button>`
+            ? `<button class="primary" data-module-add="ramadhan_records">Tambah data</button>`
             : '') +
-          `</div><div class="toolbar"><input id="module-search" aria-label="Cari data Ramadhan" placeholder="Cari nama, kegiatan, atau keterangan…"><button class="secondary" id="module-xlsx">Ekspor ▾</button>${section !== 'ramadhan_laporan' ? `<button class="secondary" id="ramadhan-template">↓ Unduh Template</button>${moduleEdit() && !moduleError ? '<button class="secondary" id="ramadhan-import">↑ Impor Excel</button>' : ''}` : ''}</div><div id="module-list"></div></section>` +
+          `</div><div class="toolbar"><input id="module-search" aria-label="Cari data Ramadhan" placeholder="Cari nama, kegiatan, atau keterangan…"><button class="secondary" id="module-xlsx">Ekspor</button>${section !== 'ramadhan_laporan' ? `<button class="secondary" id="ramadhan-template">↓ Unduh Template</button>${moduleEdit() && !moduleError ? '<button class="secondary" id="ramadhan-import">↑ Impor Excel</button>' : ''}` : ''}</div><div id="module-list"></div></section>` +
           '<div class="note">Infaq Ramadhan dicatat terpisah dari kas umum dan dana zakat. Gunakan Edit untuk koreksi atau Hapus untuk menghapus catatan yang tidak digunakan lagi.</div>')
     );
   };

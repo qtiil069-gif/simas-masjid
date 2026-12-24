@@ -1,17 +1,36 @@
 # DESIGN.md — Website SIM Masjid Sabilillah Margomulyo
 
-Dokumen arah desain resmi website SIM Masjid. Dibuat 24 Desember 2026 atas perintah Lei,
-dengan skill anti-slop (antislop, antislop-ui, antislop-layoutmobile, antislop-human,
-antislop-copywriting, antislop-code, antislop-pixel) dan skill desain web
-(frontend-design, web-design-guidelines, design-taste-frontend, impeccable, design-review).
+## Sistem desain modern (redesign-full-modern, 24 Desember 2026)
 
-Mode anti-slop: **during** — aturan diterapkan saat merancang dan membangun, bukan sesudahnya.
-Mode permukaan (impeccable): **Operate** — pengurus menyelesaikan tugas; keterbacaan,
-konsistensi, dan kecepatan mengalahkan ekspresi. Identitas merek hidup di detail yang presisi.
+Keputusan Lei terbaru mengalahkan palet krem sebelumnya. Visual spesifikasi:
+`Visual-Redesign-Modern-SIMASJID.png`. Skill: frontend-design, antislop-ui,
+web-design-guidelines, antislop-copywriting, antislop-code, antislop-layoutmobile.
 
-Keputusan Lei yang lebih spesifik selalu lebih tinggi dari dokumen ini:
-mockup/visual yang disetujui Lei adalah spesifikasi persis, izin deploy per perubahan,
-gaya /unslop, tabel takjil hari + 3 pemberi dengan kop hanya di ekspor.
+- Palet: latar `#F8FAFC` (Slate-50), kartu `#FFFFFF` garis `#E2E8F0`, radius 12px
+  (rounded-xl), aksen emerald `#059669` (tombol utama, pemasukan), merah lembut
+  `#DC2626` (pengeluaran), teks `#0F172A`, teks lembut `#64748B`.
+  Tanpa shadow pekat dan tanpa gradasi generik.
+- Tipografi: Plus Jakarta Sans, angka uang `tabular-nums`, tidak patah di tengah;
+  nilai besar diringkas (Rp78,1 jt) dengan nilai persis di sublabel.
+- Ikon: Lucide asli (lucide-static, lisensi ISC di `dist/vendor/LUCIDE-LICENSE.txt`),
+  vektor sebaris 18-20px stroke-width 1.75. Dilarang ikon simbol teks/Unicode.
+  Hewan/asnab memakai Lucide terdekat: beef, heart-handshake, moon, flag,
+  lock-open, coins, footprints.
+- Navigasi: desktop sidebar bersih dengan pengelompokan 7 menu Lei (Kegiatan
+  berisi Notulensi; Lainnya berisi Inventaris/Pengurus/Laporan); HP bottom
+  navigation Beranda/Keuangan/Tambah/Zakat/Lainnya. Branding "SIMASJID" dan
+  subjudul "Masjid Sabilillah Margomulyo" terpisah. Dialog tertutup tidak
+  boleh tampil sebagai kotak kosong.
+- Beranda: kartu Total Saldo Kas Masjid, Pemasukan Bulan Ini, Pengeluaran
+  Bulan Ini, Total Saldo Zakat; skeleton loading saat data dimuat; empty
+  state ramah berikon.
+- Form: label di atas input, tinggi minimal 44px, pemisah ribuan otomatis
+  Rupiah, segmented control kategori, tombol "Menyimpan..." anti dobel tekan.
+- Tabel: desktop nominal rata kanan + badge kategori lembut; HP daftar kartu
+  tanpa geser samping. Tabel takjil format Lei dan tabel bertahap 100 tetap.
+- Copywriting Bahasa Indonesia ringkas dan sopan.
+- Batas tetap: struktur tabel, nama kolom, autentikasi, dan query Supabase
+  tidak diubah oleh redesign tampilan.
 
 ---
 

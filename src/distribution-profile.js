@@ -376,7 +376,7 @@
     $('#mosque-name').title = mosque.name;
     $('#mosque-city').textContent = mosque.address || mosque.city || '';
     chip.title = [mosque.name, mosque.address || mosque.city].filter(Boolean).join(' · ');
-    $('.workspace-symbol').innerHTML = logo ? `<img src="${logo}" alt="">` : '◈';
+    $('.workspace-symbol').innerHTML = logo ? `<img src="${logo}" alt="">` : lucide('landmark');
   }
   const profileRender = render;
   render = () => {
@@ -406,12 +406,12 @@
     ) {
       const existing = $('#export');
       if (existing) {
-        existing.textContent = 'Ekspor ▾';
+        existing.textContent = 'Ekspor';
         existing.onclick = chooseCoreExport;
       } else {
         $('.page-top')?.insertAdjacentHTML(
           'beforeend',
-          '<button id="core-report" class="secondary">Ekspor ▾</button>',
+          '<button id="core-report" class="secondary">Ekspor</button>',
         );
         $('#core-report')?.addEventListener('click', chooseCoreExport);
       }

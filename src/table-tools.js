@@ -613,7 +613,7 @@
     if (anchor) {
       anchor.insertAdjacentHTML(
         'afterend',
-        '<button type="button" class="primary" id="pivot-export">Ekspor pivot ▾</button>',
+        '<button type="button" class="primary" id="pivot-export">Ekspor pivot</button>',
       );
       $('#pivot-export').onclick = openPivotExport;
     }

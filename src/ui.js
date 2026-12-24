@@ -4,30 +4,19 @@
     calendarDate = new Date(),
     calendarFilter = 'all';
   const uiIcons = {
-    dashboard: icons[0],
-    keuangan: icons[1],
-    kegiatan: icons[2],
-    zakat:
-      '<path d="M8 7 6 2l4 1 2-1 2 1 4-1-2 5M8 7h8M8 9c-2 2-4 5-4 8 0 3 3 4 8 4s8-1 8-4c0-3-2-6-4-8M8 9h8"/><path d="M12 12v6m0-4c-2 0-3-1-3-2 2 0 3 1 3 2Zm0 3c2 0 3-1 3-2-2 0-3 1-3 2Z"/>',
-    qurban:
-      '<path d="M8 8C5 6 5 3 7 2m9 6c3-2 3-5 1-6M8 9 2 7c0 4 2 5 5 5m9-3 6-2c0 4-2 5-5 5M8 8c2-2 6-2 8 0l1 5-3 6h-4l-3-6 1-5ZM10 19l2 3 2-3"/><path d="M9 12h1m4 0h1m-4 4h2"/>',
-    inventaris: icons[4],
-    pengurus: icons[5],
-    notulensi:
-      '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/>',
-    ramadhan:
-      '<path d="M20 14A8.5 8.5 0 1 1 10 4a7 7 0 0 0 10 10Z"/><path d="m18 3 .6 1.8L20.5 5.4l-1.9.6L18 7.8l-.6-1.8-1.9-.6 1.9-.6Z"/>',
-    takjil:
-      '<path d="M5 10h14l-1.5 10h-11Z"/><path d="M8 10c0-3 1.5-5 4-5s4 2 4 5M9 15h6"/>',
-    infaq:
-      '<path d="M12 20s-7-4.3-9-9c-1.2-2.8.6-6 3.7-6C9 5 10.8 6.4 12 8c1.2-1.6 3-3 5.3-3 3.1 0 4.9 3.2 3.7 6-2 4.7-9 9-9 9Z"/>',
-    itikaf:
-      '<path d="M4 21v-8a8 8 0 0 1 16 0v8"/><path d="M2 21h20M12 5V3M10 21v-4a2 2 0 0 1 4 0v4"/>',
-    laporan: '<path d="M4 20h17M7 16V9m5 7V4m5 12v-6"/>',
-    pengaturan: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/>',
+    dashboard: 'house', keuangan: 'wallet', kegiatan: 'calendar-days',
+    zakat: 'heart-handshake', qurban: 'beef', inventaris: 'package',
+    pengurus: 'users', notulensi: 'file-text', ramadhan: 'moon-star',
+    takjil: 'utensils', infaq: 'hand-coins', itikaf: 'sparkles',
+    laporan: 'chart-column', pengaturan: 'settings', kas: 'banknote',
+    penerimaan: 'arrow-down-to-line', penyaluran: 'arrow-up-from-line',
+    muzakki: 'users', kategori: 'layout-grid', hewan: 'beef',
+    distribusi: 'package-open', fakir: 'hand-heart', amil: 'circle-user-round',
+    mualaf: 'moon', riqab: 'lock-open', gharim: 'coins',
+    fisabilillah: 'flag', ibnu: 'footprints', fitrah: 'wheat',
   };
   const svgIcon = (id) =>
-    `<svg viewBox="0 0 24 24" aria-hidden="true">${uiIcons[id] || uiIcons.dashboard}</svg>`;
+    lucide(uiIcons[id] || id || 'house');
   // Navigasi dirender paintNav() (modules.js) sebagai 7 menu ringkas.
   let pillAnimation = null,
     pillTarget = '';
@@ -147,11 +136,11 @@
       top(
         'Kalender kegiatan',
         'Satu ruang untuk merencanakan kebaikan bersama.',
-        permitted('events') ? '<button class="primary" data-add="events">＋ Kegiatan baru</button>' : '',
+        permitted('events') ? '<button class="primary" data-add="events">Kegiatan baru</button>' : '',
       ) +
       `<div class="calendar-summary"><span>${svgIcon('kegiatan')}<strong>${monthEvents.length}</strong> Kegiatan bulan ini</span><span><i class="status-dot"></i><strong>${monthEvents.filter((e) => e.is_published).length}</strong> Dipublikasikan</span><span><i class="status-dot gold"></i><strong>${monthEvents.filter((e) => !e.is_published).length}</strong> Draf</span><span class="calendar-demo">${live ? 'Data masjid aktif' : 'Silakan masuk'}</span></div>` +
       calendarToolbar() +
-      `<div class="calendar-layout"><section class="panel calendar-panel"><div class="panel-head"><div><h3>${esc(heading)}</h3><p>Klik agenda untuk melihat detail</p></div><label class="calendar-filter"><select id="calendar-filter" aria-label="Filter status kegiatan"><option value="all">Semua status</option><option value="published" ${calendarFilter === 'published' ? 'selected' : ''}>Dipublikasikan</option><option value="draft" ${calendarFilter === 'draft' ? 'selected' : ''}>Draf</option></select></label></div><div class="calendar-scroll"><div class="calendar-grid ${calendarMode === 'week' ? 'week-view' : ''}">${['SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB', 'MIN'].map((s) => `<div class="weekday">${s}</div>`).join('')}${dates.map((d) => `<div class="calendar-day ${d.getMonth() !== m ? 'outside' : ''} ${isoDay(d) === isoDay(new Date()) ? 'is-today' : ''}"><div class="day-top"><span>${d.getDate()}</span>${permitted('events') ? `<button data-calendar-create="${isoDay(d)}" aria-label="Tambah kegiatan ${isoDay(d)}">＋</button>` : ''}</div>${eventsForDay(d).map(eventPill).join('')}</div>`).join('')}</div></div></section><div class="calendar-side"><section class="panel"><div class="panel-head"><div><h3>Agenda mendatang</h3><p>Langkah kecil, manfaat besar.</p></div></div><div class="upcoming-events">${
+      `<div class="calendar-layout"><section class="panel calendar-panel"><div class="panel-head"><div><h3>${esc(heading)}</h3><p>Klik agenda untuk melihat detail</p></div><label class="calendar-filter"><select id="calendar-filter" aria-label="Filter status kegiatan"><option value="all">Semua status</option><option value="published" ${calendarFilter === 'published' ? 'selected' : ''}>Dipublikasikan</option><option value="draft" ${calendarFilter === 'draft' ? 'selected' : ''}>Draf</option></select></label></div><div class="calendar-scroll"><div class="calendar-grid ${calendarMode === 'week' ? 'week-view' : ''}">${['SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB', 'MIN'].map((s) => `<div class="weekday">${s}</div>`).join('')}${dates.map((d) => `<div class="calendar-day ${d.getMonth() !== m ? 'outside' : ''} ${isoDay(d) === isoDay(new Date()) ? 'is-today' : ''}"><div class="day-top"><span>${d.getDate()}</span>${permitted('events') ? `<button data-calendar-create="${isoDay(d)}" aria-label="Tambah kegiatan ${isoDay(d)}">Tambah</button>` : ''}</div>${eventsForDay(d).map(eventPill).join('')}</div>`).join('')}</div></div></section><div class="calendar-side"><section class="panel"><div class="panel-head"><div><h3>Agenda mendatang</h3><p>Langkah kecil, manfaat besar.</p></div></div><div class="upcoming-events">${
         db.events
           .filter((e) => new Date(e.starts_at) >= new Date())
           .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
@@ -185,7 +174,7 @@
     $('#main').dataset.page = page;
     $('#breadcrumb').insertAdjacentHTML(
       'beforeend',
-      `<span class="inline-status ${live ? 'connected' : ''}">${live ? '● Terhubung' : '● Belum masuk'}</span>`,
+      `<span class="inline-status ${live ? 'connected' : ''}">${live ? 'Terhubung' : 'Belum masuk'}</span>`,
     );
     $('#account-panel').hidden = true;
     $('#profile-toggle').setAttribute('aria-expanded', 'false');
@@ -314,7 +303,7 @@
               `<section class="quick-group"><h3>${name}</h3><div class="quick-grid">${entries
                 .map(
                   ([t, n, icon, p, s]) =>
-                    `<button data-quick-type="${t}" data-quick-page="${p}"${s ? ` data-quick-section="${s}"` : ''}>${svgIcon(icon)}<strong>${n}</strong><span>Tambah data ↗</span></button>`,
+                    `<button data-quick-type="${t}" data-quick-page="${p}"${s ? ` data-quick-section="${s}"` : ''}>${svgIcon(icon)}<strong>${n}</strong><span>Tambah data</span></button>`,
                 )
                 .join('')}</div></section>`,
           )
@@ -327,7 +316,7 @@
     if (!e) return;
     uiDialog(
       e.title,
-      `<span class="badge ${e.is_published ? '' : 'expense'}">${e.is_published ? 'Dipublikasikan' : 'Draf'}</span><div class="event-detail-time">${svgIcon('kegiatan')}<div><strong>${date(e.starts_at)}</strong><p>${new Date(e.starts_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}${e.ends_at ? ' — ' + esc(new Date(e.ends_at).toLocaleString('id-ID')) : ''}</p></div></div><p class="event-description">${esc(e.description || 'Belum ada deskripsi kegiatan.')}</p>${permitted('events') ? `<button class="primary" data-ui-event-edit="${esc(id)}">Edit kegiatan ↗</button>` : ''}`,
+      `<span class="badge ${e.is_published ? '' : 'expense'}">${e.is_published ? 'Dipublikasikan' : 'Draf'}</span><div class="event-detail-time">${svgIcon('kegiatan')}<div><strong>${date(e.starts_at)}</strong><p>${new Date(e.starts_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}${e.ends_at ? ' — ' + esc(new Date(e.ends_at).toLocaleString('id-ID')) : ''}</p></div></div><p class="event-description">${esc(e.description || 'Belum ada deskripsi kegiatan.')}</p>${permitted('events') ? `<button class="primary" data-ui-event-edit="${esc(id)}">Edit kegiatan</button>` : ''}`,
     );
   }
   $('#global-search').onclick = openSearch;

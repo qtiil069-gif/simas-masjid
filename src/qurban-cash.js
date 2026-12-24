@@ -190,7 +190,7 @@
       panel.querySelector('.panel-head p').textContent =
         'Catat penerimaan operasional shohibul serta belanja hewan dan biaya kegiatan.';
       const add = panel.querySelector('[data-module-add]');
-      if (add) add.textContent = '＋ Input transaksi';
+      if (add) add.textContent = 'Input transaksi';
       const toolbar = panel.querySelector('.toolbar');
       toolbar.insertAdjacentHTML(
         'afterbegin',

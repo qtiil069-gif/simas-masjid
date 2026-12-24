@@ -77,7 +77,7 @@
       if (add) {
         delete add.dataset.add;
         add.dataset.officerAdd = '1';
-        add.textContent = '＋ Tambah pengurus';
+        add.textContent = 'Tambah pengurus';
       }
     }
   };

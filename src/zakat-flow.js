@@ -103,7 +103,7 @@
       select(
         'party_id',
         distribution ? 'Pilih penerima' : 'Pilih nama penyalur',
-        [['', '＋ Tambah nama baru'], ...options],
+        [['', 'Tambah nama baru'], ...options],
         r.party_id || '',
       ) +
       field(
