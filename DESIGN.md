@@ -102,6 +102,21 @@ Pola wajib (pelajaran dari kartu bertumpuk 24/12): ubin ikon pastel di kiri,
 badan kartu berisi **label kecil → angka besar → sublabel** bertumpuk vertikal.
 Dilarang memosisikan label/angka secara absolut menimpa elemen lain.
 Kartu yang bisa diklik harus benar-benar bisa diklik; tidak ada tombol palsu.
+Kartu sebaris sama tinggi; ubin ikon tidak menekan teks.
+
+Angka ringkasan **tidak pernah patah di tengah** (pelajaran screenshot Lei 24/12:
+"Rp 78.100.0 / 00"): `white-space: nowrap`, ukuran menyesuaikan lebar kartu
+(`clamp`), dan dilarang `overflow-wrap: anywhere` pada angka. Nilai Rp1 juta
+ke atas diringkas pada angka besar — **Rp78,1 jt**, **Rp3,17 jt**, Rp1,25 M —
+dengan nilai persisnya di awal sublabel ("Rp 78.100.000 · 835 penerima ·
+618 kg fitrah"). Berlaku semua kartu statistik semua menu (Beranda, Keuangan,
+Zakat, Qurban 5 kartu, Ramadhan).
+
+Judul teks pada kartu (mis. Kegiatan Terdekat) lebih kecil dari angka (20 px),
+patah hanya antar kata (`word-break: normal`), maks 2 baris lalu ellipsis,
+judul utuh tersedia lewat atribut `title`. Sublabel rapi satu-dua baris utuh.
+Kartu Beranda menjadi 2 kolom pada lebar ≤1180 px dan 1 kolom pada ≤640 px,
+sebelum teksnya sempit.
 
 ### Tabel
 

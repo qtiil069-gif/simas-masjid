@@ -92,7 +92,7 @@
       if (stats) {
         stats.classList.add('qurban-five');
         const card = (icon,label,value,sub) => `<div class="stat qurban-stat"><span class="stat-icon">${svgIcon(icon)}</span><div><small>${label}</small><h3>${value}</h3><small>${sub}</small></div></div>`;
-        stats.innerHTML = card('kambing','Kambing',`${c.kambing} <em>ekor</em>`,'Shohibul kambing') + card('qurban','Sapi Rombongan',`${c.sapi_patungan} <em>ekor</em>`,'Kelompok maks. 7 peserta') + card('qurban','Sapi Pribadi',`${c.sapi_pribadi} <em>ekor</em>`,'Pemilik perorangan') + card('keuangan','Perolehan Uang Qurban',money(v.qIn),'Total penerimaan qurban') + card('keuangan','Saldo',money(v.qIn-v.qOut),'Terkumpul & siap disalurkan');
+        stats.innerHTML = card('kambing','Kambing',`${c.kambing} <em>ekor</em>`,'Shohibul kambing') + card('qurban','Sapi Rombongan',`${c.sapi_patungan} <em>ekor</em>`,'Kelompok maks. 7 peserta') + card('qurban','Sapi Pribadi',`${c.sapi_pribadi} <em>ekor</em>`,'Pemilik perorangan') + card('keuangan','Perolehan Uang Qurban',moneyShort(v.qIn),money(v.qIn)+' · total penerimaan') + card('keuangan','Saldo',moneyShort(v.qIn-v.qOut),money(v.qIn-v.qOut)+' · siap disalurkan');
       }
     }
   }

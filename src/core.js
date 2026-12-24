@@ -25,6 +25,17 @@
     dateFormat = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
     money = (n) => moneyFormat.format(n || 0),
     date = (s) => dateFormat.format(new Date(s));
+  // Angka kartu ringkasan tidak pernah patah di tengah: nilai besar diringkas
+  // (Rp78,1 jt) dan nilai persisnya ditulis di sublabel kartu.
+  const moneyShort = (n) => {
+    const v = Number(n) || 0,
+      abs = Math.abs(v),
+      ringkas = (x, satuan) =>
+        'Rp' + (v < 0 ? '-' : '') + x.toFixed(2).replace(/\.?0+$/, '').replace('.', ',') + ' ' + satuan;
+    if (abs >= 1e9) return ringkas(abs / 1e9, 'M');
+    if (abs >= 1e6) return ringkas(abs / 1e6, 'jt');
+    return money(v);
+  };
   const debounce = (fn, ms = 160) => {
     let timer;
     return (...args) => {
@@ -188,6 +199,14 @@
     return { income, expense, balance: income - expense };
   }
   function stat(label, value, sub, icon, cl = '') {
+    // Nilai rupiah besar pada kartu statistik diringkas agar tidak patah;
+    // nilai persisnya tetap tampil di awal sublabel.
+    const persis = /^Rp\s?([\d.]+)$/.exec(String(value).trim()),
+      nominal = persis ? Number(persis[1].replaceAll('.', '')) : 0;
+    if (nominal >= 1e6) {
+      sub = `${money(nominal)} · ${sub}`;
+      value = moneyShort(nominal);
+    }
     return `<div class="stat"><div class="stat-top">${label}<span class="stat-icon">${icon}</span></div><h3>${value}</h3><small class="${cl}">${sub}</small></div>`;
   }
   function eventRows(items) {
