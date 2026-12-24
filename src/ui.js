@@ -1,4 +1,4 @@
-  // Presentation layer inspired by the supplied reference: floating rail, top pill navigation,
+  // Presentation layer inspired by the supplied reference: top pill navigation,
   // softly staggered page entrances, and an interactive activity calendar.
   const uiMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let uiPreviousPage = null,
@@ -209,7 +209,7 @@
     $('#profile-toggle').setAttribute('aria-expanded', 'false');
     document.querySelectorAll('[data-page]').forEach((b) => {
       const active = b.dataset.page === page;
-      if (b.closest('#nav') || b.closest('.icon-rail')) {
+      if (b.closest('#nav')) {
         b.classList.toggle('active', active);
         active ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
       }
