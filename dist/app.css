@@ -4553,3 +4553,27 @@ input, select, textarea { border-color: #d8e2d8; border-radius: 10px; background
 .toolbar .secondary, .toolbar .primary { border-radius: 999px; }
 .module-tabs button { border-radius: 999px; font-weight: 700; }
 .module-tabs button.selected { background: #0e7a5f; color: #fff; }
+
+/* Visual sama-persis: icon pack dua nada + foto sampel */
+.overview-symbol,.stat-icon,.fund-icon{border-radius:14px!important;background:#e3f1e7;color:#0e7a5f;display:grid;place-items:center}
+.overview-symbol svg,.stat-icon svg,.fund-icon svg,.module-tabs svg,.quick-grid svg{width:26px;height:26px;fill:none}
+.module-tabs button{display:inline-flex;align-items:center;gap:7px}.module-tabs svg{width:18px;height:18px}
+.header-avatar{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.profile-toggle{overflow:hidden;padding:0;width:42px;height:42px;border-radius:50%}
+.avatar{overflow:hidden}.greeting-avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;vertical-align:-12px;margin-right:8px;border:3px solid #dcefe2}
+.agenda-photo{width:100%;height:150px;object-fit:cover;border-radius:14px;margin-bottom:12px}
+.kegiatan-banner{margin:0 0 16px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.kegiatan-banner img{width:100%;height:260px;object-fit:cover;display:block}
+.kegiatan-banner figcaption{padding:10px 14px;color:var(--muted);font-size:12.5px}
+.ramadhan-count{gap:8px}.ramadhan-count span{flex:1;padding:12px 4px}.ramadhan-count strong{font-size:26px}
+.qurban-five{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.qurban-stat{display:flex;gap:12px;align-items:center}.qurban-stat h3{margin:2px 0;font-size:21px}.qurban-stat em{font-size:12px;color:var(--muted);font-style:normal}
+.qurban-stat .stat-icon{width:48px;height:48px;flex:0 0 48px;border-radius:50%}
+.photo-editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:14px 0}
+.photo-editor-grid label{display:grid;gap:9px}.photo-editor-grid img{width:100%;height:170px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
+@media(max-width:1100px){.qurban-five{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.qurban-five{grid-template-columns:1fr}.kegiatan-banner img{height:180px}}
+
+.overview-card{display:grid;grid-template-columns:52px 1fr;column-gap:14px;align-items:start}
+.overview-card-top{grid-row:1/4}.overview-card-top span:first-child{position:absolute;margin-left:66px}
+.overview-card{position:relative}.overview-card>strong{margin-top:22px}.overview-symbol{width:52px;height:52px;border-radius:16px}
