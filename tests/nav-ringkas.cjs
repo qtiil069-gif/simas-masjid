@@ -5,7 +5,7 @@ const assert = require('assert/strict');
   await a.login();
   const doc = a.w.document;
   const top = [...doc.querySelectorAll('#nav > button, #nav .nav-parent')].map((b) => b.textContent.replace('▾', '').trim());
-  assert.deepEqual(top, ['Beranda', 'Keuangan', 'Kegiatan', 'Ramadhan', 'Zakat', 'Qurban', 'Lainnya']);
+  assert.deepEqual(top, ['Beranda', 'Kas', 'Kegiatan', 'Ramadhan', 'Zakat', 'Qurban', 'Lainnya']);
   // Dropdown Kegiatan berisi Kegiatan + Notulensi, berfungsi
   const parent = doc.querySelector('[data-nav-group="kegiatan"]');
   parent.click();
@@ -32,6 +32,12 @@ const assert = require('assert/strict');
   assert.match(main, /Saldo Qurban/);
   assert.match(main, /Ramadhan 1448 H/);
   assert(doc.querySelector('#bottom-nav'));
+  // Istilah navigasi sama dengan Android: Kas + Catat (judul halaman tetap Keuangan)
+  assert.deepEqual([...doc.querySelectorAll('#bottom-nav button')].map((b) => b.textContent.replace(/[⌂▣＋♡⋯]/g, '').trim()),
+    ['Beranda', 'Kas', 'Catat', 'Zakat', 'Lainnya']);
+  a.w.testApi.setPage('keuangan');
+  assert.equal(doc.querySelector('.page-top h1').textContent, 'Keuangan');
+  a.w.testApi.setPage('dashboard');
   // Kartu Ramadhan tanpa ikon bulan
   assert(!doc.querySelector('.ramadhan-card').textContent.includes('☾'), 'ikon bulan Ramadhan dihapus');
   // Dropdown mobile: panel tetap, bukan menu absolut yang terpotong overflow

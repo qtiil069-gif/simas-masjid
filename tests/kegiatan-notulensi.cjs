@@ -5,7 +5,7 @@ const assert = require('assert/strict');
   const api = a.w.testApi, doc = a.w.document;
   // Notulensi Rapat di dalam dropdown Kegiatan (navigasi ringkas 7 menu)
   const nav = [...doc.querySelectorAll('#nav > button, #nav .nav-parent')].map(b => b.textContent.replace('▾', '').trim());
-  assert.deepEqual(nav, ['Beranda','Keuangan','Kegiatan','Ramadhan','Zakat','Qurban','Lainnya'], nav.join(','));
+  assert.deepEqual(nav, ['Beranda','Kas','Kegiatan','Ramadhan','Zakat','Qurban','Lainnya'], nav.join(','));
   const kegiatanMenu = doc.querySelector('[data-nav-group="kegiatan"]').closest('.nav-group').querySelector('.nav-menu');
   assert.deepEqual([...kegiatanMenu.querySelectorAll('[data-page]')].map(b => b.dataset.page), ['kegiatan', 'notulensi']);
   // Filter jenis kegiatan tampil

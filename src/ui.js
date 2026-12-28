@@ -363,14 +363,14 @@
       .filter(([, entries]) => entries.length);
     uiDialog(
       'Catat amanah baru',
-      `<p class="dialog-hint">Pilih data yang ingin Anda tambahkan.</p>${
+      `<p class="dialog-hint">Pilih data yang ingin Anda catat.</p>${
         groups
           .map(
             ([name, entries]) =>
               `<section class="quick-group"><h3>${name}</h3><div class="quick-grid">${entries
                 .map(
                   ([t, n, icon, p, s]) =>
-                    `<button data-quick-type="${t}" data-quick-page="${p}"${s ? ` data-quick-section="${s}"` : ''}>${svgIcon(icon)}<strong>${n}</strong><span>Tambah data ↗</span></button>`,
+                    `<button data-quick-type="${t}" data-quick-page="${p}"${s ? ` data-quick-section="${s}"` : ''}>${svgIcon(icon)}<strong>${n}</strong><span>Catat data ↗</span></button>`,
                 )
                 .join('')}</div></section>`,
           )

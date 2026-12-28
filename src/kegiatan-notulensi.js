@@ -178,7 +178,7 @@
         await save('meeting_minutes', id, d);
         $('#modal').close();
         render();
-        toast('✓ Notulensi rapat berhasil disimpan');
+        toastSukses('Notulensi rapat', d.title);
       } catch (err) {
         $('#form-error').textContent = err.message;
       } finally {

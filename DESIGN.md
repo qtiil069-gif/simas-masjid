@@ -51,10 +51,25 @@ biru-ungu, tidak ada glow, tidak ada orb blur.
 | `--kuning-jadwal` | `#FFFF00` | Hanya baris BUKA BERSAMA pada tabel takjil (sesuai gambar Lei) |
 | `--bahaya` | `#B3261E` | Hapus, galat |
 | `--sukses` | `#0E7A5F` | Berhasil (sama zamrud, bukan hijau baru) |
+| `--aksen-kas` | `#059669` | Aksen bersama web–Android: ubin ikon kas (emerald Android) |
+| `--aksen-zakat` | `#D97706` | Aksen bersama web–Android: ubin ikon zakat (amber Android) |
+| `--aksen-qurban` | `#0284C7` | Aksen bersama web–Android: ubin ikon qurban (biru Android) |
+| `--aksen-kas-lembut` | `#ECFDF5` | Latar ubin ikon kas |
+| `--aksen-zakat-lembut` | `#FEF3C7` | Latar ubin ikon zakat |
+| `--aksen-qurban-lembut` | `#E0F2FE` | Latar ubin ikon qurban |
 
 Aturan: emas adalah aksen, bukan warna kedua yang bersaing — maksimal satu elemen emas
 menonjol per layar di luar ubin ikon. Warna pastel hanya untuk ubin ikon, tidak untuk
 latar panel besar. Teks di atas zamrud selalu putih; teks di atas emas selalu `--zamrud-teks`.
+
+Token bersama web–Android (audit lintas platform 28/12/2026, disetujui Lei): aksen
+kas/zakat/qurban di atas sama persis dengan Android dan dipakai pada ubin ikon kartu
+Beranda, kartu ringkasan dana, dan ikon statistik halaman terkait. Penyelarasan
+bertahap: latar krem, tombol primer zamrud, dan kartu hijau gelap web tetap; aksen
+tidak dipakai untuk teks kecil (kontras amber/emerald di atas putih di bawah 4,5:1).
+Hex lama di luar token sudah dipindah ke variabel `--warna-<hex>` bernilai persis
+sama pada `:root` final `dist/app.css`; aturan baru wajib memakai token semantik,
+bukan menambah hex langsung.
 
 ## 3. Tipografi
 
@@ -86,13 +101,13 @@ latar panel besar. Teks di atas zamrud selalu putih; teks di atas emas selalu `-
 
 ### Navigasi (keputusan Lei, sudah live)
 
-- 7 menu: **Beranda · Keuangan · Kegiatan ▾ · Ramadhan · Zakat · Qurban · Lainnya ▾**
+- 7 menu: **Beranda · Kas · Kegiatan ▾ · Ramadhan · Zakat · Qurban · Lainnya ▾** (istilah navigasi sama dengan Android sejak 28/12/2026; judul halaman kas tetap "Keuangan")
   - Kegiatan ▾ berisi Kegiatan dan Notulensi Rapat.
   - Lainnya ▾ berisi Inventaris, Pengurus, Laporan.
 - Header: logo kubah + SIMASJID / Masjid Sabilillah Margomulyo di kiri; pill Cari…,
   tombol + hijau (Catat amanah baru), foto avatar di kanan.
 - Menu aktif: pill zamrud, teks putih. Induk dropdown ikut aktif saat anaknya dibuka.
-- HP: navigasi bawah 5 item Beranda · Keuangan · Tambah (+) · Zakat · Lainnya.
+- HP: navigasi bawah 5 item Beranda · Kas · Catat (+) · Zakat · Lainnya. Tombol + di header juga berlabel Catat (title/aria-label).
   Target sentuh min 44×44 px.
 - Tidak ada bilah ikon melayang (icon-rail) — sudah dihapus atas perintah Lei.
 
@@ -177,9 +192,12 @@ sebelum teksnya sempit.
    fitur yang dihapus ikut dibuang pada perubahan yang sama.
 6. Satu lapisan gaya yang terdokumentasi; jangan menumpuk tambalan CSS tanpa
    menghapus yang digantikannya.
-7. Copywriting: kalimat pendek, kata kerja jelas pada tombol ("Simpan Penyaluran",
+7. Feedback simpan spesifik seperti Android lewat helper `toastSukses(nama, detail)`
+   di `src/core.js`: sebut entitas + nominal/detail (mis. "✓ Transaksi kas pemasukan
+   berhasil disimpan · Rp500.000"), bukan "Data berhasil disimpan" generik.
+8. Copywriting: kalimat pendek, kata kerja jelas pada tombol ("Simpan Penyaluran",
    bukan "Submit"), tanpa jargon Inggris yang tidak perlu.
-8. Sebelum menyerahkan perubahan tampilan: screenshot hasil nyata dibandingkan
+9. Sebelum menyerahkan perubahan tampilan: screenshot hasil nyata dibandingkan
    dengan visual yang disetujui Lei, deviasi disebutkan jujur beserta alasannya.
 
 ## 8. Yang sengaja tidak disentuh dokumen ini

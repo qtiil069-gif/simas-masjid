@@ -712,7 +712,16 @@
         await saveModule(t, id, d);
         $('#modal').close();
         render();
-        toast('✓ Data berhasil disimpan' + '');
+        toastSukses(
+          tableNames[t] || 'Data',
+          [
+            d.full_name || d.recipient || d.code || '',
+            d.amount > 0 ? money(d.amount) : d.nominal > 0 ? money(d.nominal) : '',
+            d.weight_kg > 0 ? fmt(d.weight_kg) + ' kg' : d.rice_kg > 0 ? fmt(d.rice_kg) + ' kg beras' : '',
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        );
       } catch (err) {
         $('#form-error').textContent = /secondary_count|secondary_weight_kg/.test(err.message)
           ? 'Database belum mendukung paket campuran. Jalankan pembaruan SQL 20261116_distribution_mixed_packages.sql di Supabase terlebih dahulu.'

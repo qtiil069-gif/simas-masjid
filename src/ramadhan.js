@@ -402,7 +402,16 @@
         await saveModule('ramadhan_records', id, d);
         $('#modal').close();
         render();
-        toast('✓ Data Ramadhan berhasil disimpan');
+        toastSukses(
+          tableNames[tab] || 'Data Ramadhan',
+          [
+            d.title || d.person_name || d.category || '',
+            d.amount > 0 ? money(d.amount) : '',
+            d.quantity > 0 ? fmt(d.quantity) + (type === 'takjil' ? ' porsi' : ' orang') : '',
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        );
       } catch (err) {
         $('#form-error').textContent = /ramadhan_records|schema cache|does not exist/i.test(err.message)
           ? 'Pembaruan database Ramadhan belum dipasang. Administrator perlu menjalankan migrasi 20261216_ramadhan.sql di Supabase, lalu coba kembali.'

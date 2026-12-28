@@ -133,7 +133,7 @@
         await loadOfficers();
         $('#ui-dialog').close();
         render();
-        toast('✓ Data pengurus disimpan');
+        toastSukses('Data pengurus', data.full_name + ' · ' + data.position);
       } catch (err) {
         $('#officer-error').textContent = err.message;
       } finally {

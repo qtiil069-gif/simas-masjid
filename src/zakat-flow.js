@@ -199,7 +199,15 @@
         await saveZakatFlow([d]);
         $('#modal').close();
         render();
-        toast('✓ Transaksi dan data ' + roleName + ' berhasil disimpan');
+        toastSukses(
+          (distribution ? 'Penyaluran ' : 'Penerimaan ') +
+            (zakatKindLabels[d.zakat_type] || d.zakat_type),
+          d.full_name +
+            ' · ' +
+            [d.amount > 0 ? money(d.amount) : '', d.rice_kg > 0 ? fmt(d.rice_kg) + ' kg' : '']
+              .filter(Boolean)
+              .join(' + '),
+        );
       } catch (err) {
         $('#form-error').textContent = zakatFlowError(err);
       } finally {

@@ -63,7 +63,7 @@
   ];
   const menus = [
     ['dashboard', 'Beranda'],
-    ['keuangan', 'Keuangan'],
+    ['keuangan', 'Kas'],
     ['kegiatan', 'Kegiatan'],
     ['inventaris', 'Inventaris'],
     ['pengurus', 'Pengurus'],
@@ -105,6 +105,11 @@
     $('#toast').textContent = s;
     $('#toast').style.display = 'block';
     setTimeout(() => ($('#toast').style.display = 'none'), 4000);
+  }
+  // Feedback simpan spesifik seperti Android: sebut entitas + nominal/detail
+  // agar pengurus tahu persis data apa yang tersimpan tanpa memeriksa tabel.
+  function toastSukses(nama, detail = '') {
+    toast('✓ ' + nama + ' berhasil disimpan' + (detail ? ' · ' + detail : ''));
   }
   function permitted(t) {
     return {
@@ -267,7 +272,7 @@
   }
   function listPage() {
     let t = mapping[page],
-      name = menus.find((x) => x[0] === page)[1];
+      name = page === 'keuangan' ? 'Keuangan' : menus.find((x) => x[0] === page)[1];
     if (page === 'keuangan' && !['admin', 'takmir', 'bendahara'].includes(role))
       return (
         top(name, 'Catatan keuangan masjid') +
@@ -546,7 +551,23 @@
         await save(t, id, data);
         $('#modal').close();
         render();
-        toast('✓ Data berhasil disimpan' + '');
+        toastSukses(
+          {
+            events: 'Kegiatan',
+            announcements: 'Pengumuman',
+            assets: 'Inventaris',
+            memberships: 'Pengurus',
+            finance_transactions:
+              'Transaksi kas ' + (data.kind === 'income' ? 'pemasukan' : 'pengeluaran'),
+            finance_categories: 'Kategori kas',
+            mosques: 'Profil masjid',
+          }[t] || 'Data',
+          t === 'finance_transactions'
+            ? money(data.amount) + (data.description ? ' · ' + data.description : '')
+            : t === 'assets'
+              ? data.name + ' · ' + data.quantity + ' unit'
+              : data.title || data.name || data.role || '',
+        );
       } catch (err) {
         $('#form-error').textContent = err.message;
       } finally {
