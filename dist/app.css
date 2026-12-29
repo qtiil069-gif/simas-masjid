@@ -5129,3 +5129,5 @@ button:active { transform: translateY(1px); }
 .qicon-img{width:26px;height:26px;display:block}
 .qicon-amber{background:#fef3c7!important}.qicon-biru{background:#e0f2fe!important}
 .qicon-hijau{background:#dcfce7!important}.qicon-emas{background:#fef9c3!important}.qicon-mint{background:#ccfbf1!important}
+
+.qicon-img{object-fit:contain}footer a{color:inherit;text-decoration:underline;text-underline-offset:2px}

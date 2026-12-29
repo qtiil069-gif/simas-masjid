@@ -60,6 +60,8 @@
     // Ikon statistik lama (glif teks) -> icon pack
     document.querySelectorAll('.stat-icon').forEach(el => {
       const label = el.closest('.stat')?.textContent || '';
+      const flat = page === 'zakat' ? (/penerimaan/i.test(label) ? 'uang-zakat' : /penyaluran/i.test(label) ? 'sedekah' : /sisa dana/i.test(label) ? 'dompet' : /beras/i.test(label) ? 'kantong-zakat' : null) : null;
+      if (flat) { el.classList.add('qicon-tile','qicon-amber'); el.innerHTML = `<img class="qicon-img" src="icons/${flat}.svg" width="26" height="26" alt="" loading="lazy">`; return; }
       const id = /kambing/i.test(label) ? 'kambing' : /qurban|sapi|daging|kupon/i.test(label) ? 'qurban' : /zakat|beras/i.test(label) ? 'zakat' : /kas|dana/i.test(label) ? 'keuangan' : 'laporan';
       el.innerHTML = svgIcon(id);
     });
@@ -91,8 +93,8 @@
       if (!stats) { stats = document.createElement('div'); stats.className='stats'; $('.module-tabs')?.before(stats); }
       if (stats) {
         stats.classList.add('qurban-five');
-        const card = (icon,label,value,sub,tile) => `<div class="stat qurban-stat"><span class="stat-icon qicon-tile ${tile}"><img class="qicon-img" src="icons/qurban/${icon}.svg" width="26" height="26" alt="" loading="lazy"></span><div><small>${label}</small><h3>${value}</h3><small>${sub}</small></div></div>`;
-        stats.innerHTML = card('kambing','Kambing',`${c.kambing} <em>ekor</em>`,'Shohibul kambing','qicon-amber') + card('sapi','Sapi Rombongan',`${c.sapi_patungan} <em>ekor</em>`,'Kelompok maks. 7 peserta','qicon-biru') + card('sapi','Sapi Pribadi',`${c.sapi_pribadi} <em>ekor</em>`,'Pemilik perorangan','qicon-hijau') + card('uang','Perolehan Uang Qurban',moneyShort(v.qIn),money(v.qIn)+' · total penerimaan','qicon-emas') + card('dompet','Saldo',moneyShort(v.qIn-v.qOut),money(v.qIn-v.qOut)+' · siap disalurkan','qicon-mint');
+        const card = (icon,label,value,sub,tile) => `<div class="stat qurban-stat"><span class="stat-icon qicon-tile ${tile}"><img class="qicon-img" src="icons/${icon}.svg" width="26" height="26" alt="" loading="lazy"></span><div><small>${label}</small><h3>${value}</h3><small>${sub}</small></div></div>`;
+        stats.innerHTML = card('kambing','Kambing',`${c.kambing} <em>ekor</em>`,'Shohibul kambing','qicon-amber') + card('sapi','Sapi Rombongan',`${c.sapi_patungan} <em>ekor</em>`,'Kelompok maks. 7 peserta','qicon-biru') + card('sapi','Sapi Pribadi',`${c.sapi_pribadi} <em>ekor</em>`,'Pemilik perorangan','qicon-hijau') + card('uang-zakat','Perolehan Uang Qurban',moneyShort(v.qIn),money(v.qIn)+' · total penerimaan','qicon-emas') + card('dompet','Saldo',moneyShort(v.qIn-v.qOut),money(v.qIn-v.qOut)+' · siap disalurkan','qicon-mint');
       }
     }
   }
