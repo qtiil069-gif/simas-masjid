@@ -152,7 +152,7 @@
         'Satu ruang untuk merencanakan kebaikan bersama.',
         permitted('events') ? '<button class="primary" data-add="events">＋ Kegiatan baru</button>' : '',
       ) +
-      `<div class="calendar-summary"><span>${svgIcon('kegiatan')}<strong>${monthEvents.length}</strong> Kegiatan bulan ini</span><span><i class="status-dot"></i><strong>${monthEvents.filter((e) => e.is_published).length}</strong> Dipublikasikan</span><span><i class="status-dot gold"></i><strong>${monthEvents.filter((e) => !e.is_published).length}</strong> Draf</span><span class="calendar-demo">${live ? 'Data masjid aktif' : 'Silakan masuk'}</span></div>` +
+      `<div class="calendar-summary"><span><span class="qicon-tile qicon-biru saldo-icon"><img class="qicon-img" src="icons/jadwal.svg" width="26" height="26" alt="" loading="lazy"></span><strong>${monthEvents.length}</strong> Kegiatan bulan ini</span><span><i class="status-dot"></i><strong>${monthEvents.filter((e) => e.is_published).length}</strong> Dipublikasikan</span><span><i class="status-dot gold"></i><strong>${monthEvents.filter((e) => !e.is_published).length}</strong> Draf</span><span class="calendar-demo">${live ? 'Data masjid aktif' : 'Silakan masuk'}</span></div>` +
       calendarToolbar() +
       `<div class="calendar-layout"><section class="panel calendar-panel"><div class="panel-head"><div><h3>${esc(heading)}</h3><p>Klik agenda untuk melihat detail</p></div><label class="calendar-filter"><select id="calendar-filter" aria-label="Filter status kegiatan"><option value="all">Semua status</option><option value="published" ${calendarFilter === 'published' ? 'selected' : ''}>Dipublikasikan</option><option value="draft" ${calendarFilter === 'draft' ? 'selected' : ''}>Draf</option></select></label></div><div class="calendar-scroll"><div class="calendar-grid ${calendarMode === 'week' ? 'week-view' : ''}">${['SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB', 'MIN'].map((s) => `<div class="weekday">${s}</div>`).join('')}${dates.map((d) => `<div class="calendar-day ${d.getMonth() !== m ? 'outside' : ''} ${isoDay(d) === isoDay(new Date()) ? 'is-today' : ''}"><div class="day-top"><span>${d.getDate()}</span>${permitted('events') ? `<button data-calendar-create="${isoDay(d)}" aria-label="Tambah kegiatan ${isoDay(d)}">＋</button>` : ''}</div>${eventsForDay(d).map(eventPill).join('')}</div>`).join('')}</div></div></section><div class="calendar-side"><section class="panel"><div class="panel-head"><div><h3>Agenda mendatang</h3><p>Langkah kecil, manfaat besar.</p></div></div><div class="upcoming-events">${
         db.events
@@ -305,7 +305,7 @@
           .filter((x) => (x.n + ' ' + x.t).toLowerCase().includes(q))
           .map(
             (x) =>
-              `<button data-ui-go="${x.p}" ${x.s ? `data-ui-section="${x.s}"` : ''}>${svgIcon(x.p)}<span><strong>${esc(x.n)}</strong><small>${x.t}</small></span><span>↗</span></button>`,
+              `<button data-ui-go="${x.p}" ${x.s ? `data-ui-section="${x.s}"` : ''}>${x.p === 'kegiatan' ? '<span class="qicon-tile qicon-biru saldo-icon"><img class="qicon-img" src="icons/jadwal.svg" width="26" height="26" alt="" loading="lazy"></span>' : svgIcon(x.p)}<span><strong>${esc(x.n)}</strong><small>${x.t}</small></span><span>↗</span></button>`,
           )
           .join('') || '<div class="empty">Menu tidak ditemukan.</div>';
     };
@@ -370,7 +370,7 @@
               `<section class="quick-group"><h3>${name}</h3><div class="quick-grid">${entries
                 .map(
                   ([t, n, icon, p, s]) =>
-                    `<button data-quick-type="${t}" data-quick-page="${p}"${s ? ` data-quick-section="${s}"` : ''}>${svgIcon(icon)}<strong>${n}</strong><span>Catat data ↗</span></button>`,
+                    `<button data-quick-type="${t}" data-quick-page="${p}"${s ? ` data-quick-section="${s}"` : ''}>${n === 'Kegiatan baru' || n === 'Jadwal & Petugas' ? '<span class="qicon-tile qicon-biru saldo-icon"><img class="qicon-img" src="icons/jadwal.svg" width="26" height="26" alt="" loading="lazy"></span>' : n === 'Kas Qurban' ? '<span class="qicon-tile qicon-mint saldo-icon"><img class="qicon-img" src="icons/dompet.svg" width="26" height="26" alt="" loading="lazy"></span>' : svgIcon(icon)}<strong>${n}</strong><span>Catat data ↗</span></button>`,
                 )
                 .join('')}</div></section>`,
           )
@@ -383,7 +383,7 @@
     if (!e) return;
     uiDialog(
       e.title,
-      `<span class="badge ${e.is_published ? '' : 'expense'}">${e.is_published ? 'Dipublikasikan' : 'Draf'}</span><div class="event-detail-time">${svgIcon('kegiatan')}<div><strong>${date(e.starts_at)}</strong><p>${new Date(e.starts_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}${e.ends_at ? ' — ' + esc(new Date(e.ends_at).toLocaleString('id-ID')) : ''}</p></div></div><p class="event-description">${esc(e.description || 'Belum ada deskripsi kegiatan.')}</p>${permitted('events') ? `<button class="primary" data-ui-event-edit="${esc(id)}">Edit kegiatan ↗</button>` : ''}`,
+      `<span class="badge ${e.is_published ? '' : 'expense'}">${e.is_published ? 'Dipublikasikan' : 'Draf'}</span><div class="event-detail-time"><span class="qicon-tile qicon-biru saldo-icon"><img class="qicon-img" src="icons/jadwal.svg" width="26" height="26" alt="" loading="lazy"></span><div><strong>${date(e.starts_at)}</strong><p>${new Date(e.starts_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}${e.ends_at ? ' — ' + esc(new Date(e.ends_at).toLocaleString('id-ID')) : ''}</p></div></div><p class="event-description">${esc(e.description || 'Belum ada deskripsi kegiatan.')}</p>${permitted('events') ? `<button class="primary" data-ui-event-edit="${esc(id)}">Edit kegiatan ↗</button>` : ''}`,
     );
   }
   $('#global-search').onclick = openSearch;

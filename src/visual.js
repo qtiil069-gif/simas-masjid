@@ -60,16 +60,19 @@
     // Ikon statistik lama (glif teks) -> icon pack
     document.querySelectorAll('.stat-icon').forEach(el => {
       const label = el.closest('.stat')?.textContent || '';
-      const flat = page === 'zakat' ? (/penerimaan/i.test(label) ? 'uang-zakat' : /penyaluran/i.test(label) ? 'sedekah' : /sisa dana/i.test(label) ? 'dompet' : /beras/i.test(label) ? 'kantong-zakat' : null) : null;
-      if (flat) { el.classList.add('qicon-tile','qicon-amber'); el.innerHTML = `<img class="qicon-img" src="icons/${flat}.svg" width="26" height="26" alt="" loading="lazy">`; return; }
+      // Kategori saldo selalu dompet, kategori tanggal/jadwal selalu kalender-jam (Lei 29/12).
+      const flat = /saldo|sisa dana|kas qurban/i.test(label) ? 'dompet'
+        : /jadwal|kegiatan mendatang|rapat tahun/i.test(label) ? 'jadwal'
+        : page === 'zakat' ? (/penerimaan/i.test(label) ? 'uang-zakat' : /penyaluran/i.test(label) ? 'sedekah' : /beras/i.test(label) ? 'kantong-zakat' : null) : null;
+      if (flat) { el.classList.add('qicon-tile', flat === 'jadwal' ? 'qicon-biru' : flat === 'dompet' ? 'qicon-mint' : 'qicon-amber'); el.innerHTML = `<img class="qicon-img" src="icons/${flat}.svg" width="26" height="26" alt="" loading="lazy">`; return; }
       const id = /kambing/i.test(label) ? 'kambing' : /qurban|sapi|daging|kupon/i.test(label) ? 'qurban' : /zakat|beras/i.test(label) ? 'zakat' : /kas|dana/i.test(label) ? 'keuangan' : 'laporan';
       el.innerHTML = svgIcon(id);
     });
-    document.querySelectorAll('.module-tabs button').forEach(b => {
-      if (b.querySelector('svg')) return;
-      const t = b.textContent;
-      const id = /shohibul|muzakki|mustahik/i.test(t) ? 'pengurus' : /hewan/i.test(t) ? 'qurban' : /kas/i.test(t) ? 'keuangan' : /distribusi|penyaluran/i.test(t) ? 'takjil' : /penerimaan/i.test(t) ? 'zakat' : /takjil/i.test(t) ? 'takjil' : /infaq/i.test(t) ? 'infaq' : /i.tikaf/i.test(t) ? 'itikaf' : /jadwal/i.test(t) ? 'kegiatan' : /laporan/i.test(t) ? 'laporan' : 'dashboard';
-      b.insertAdjacentHTML('afterbegin', svgIcon(id));
+    // Submenu/tab hanya tulisan tanpa ikon (Lei 29/12) — jangan suntik ikon ke .module-tabs.
+    document.querySelectorAll('.overview-card').forEach(card => {
+      const label = card.querySelector('.overview-label')?.textContent || '', sym = card.querySelector('.overview-symbol');
+      const flat = /saldo/i.test(label) ? 'dompet' : /kegiatan terdekat/i.test(label) ? 'jadwal' : null;
+      if (flat && sym) { sym.classList.add('qicon-tile', flat === 'jadwal' ? 'qicon-biru' : 'qicon-mint'); sym.innerHTML = `<img class="qicon-img" src="icons/${flat}.svg" width="26" height="26" alt="" loading="lazy">`; }
     });
     if (page === 'dashboard') {
       const agenda = $('.overview-agenda');

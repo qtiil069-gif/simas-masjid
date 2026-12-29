@@ -4913,8 +4913,7 @@ button:disabled, input:disabled, select:disabled, textarea:disabled { opacity: .
 
 /* Visual sama-persis: icon pack dua nada + foto sampel */
 .overview-symbol,.stat-icon,.fund-icon{border-radius:14px!important;background:var(--mint);color:var(--zamrud);display:grid;place-items:center}
-.overview-symbol svg,.stat-icon svg,.fund-icon svg,.module-tabs svg,.quick-grid svg{width:26px;height:26px;fill:none}
-.module-tabs button{display:inline-flex;align-items:center;gap:7px}.module-tabs svg{width:18px;height:18px}
+.overview-symbol svg,.stat-icon svg,.fund-icon svg,.quick-grid svg{width:26px;height:26px;fill:none}
 .header-avatar{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .profile-toggle{overflow:hidden;padding:0;width:42px;height:42px;border-radius:50%}
 .avatar{overflow:hidden}.greeting-avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;vertical-align:-12px;margin-right:8px;border:3px solid var(--warna-dcefe2)}
@@ -5131,3 +5130,10 @@ button:active { transform: translateY(1px); }
 .qicon-hijau{background:#dcfce7!important}.qicon-emas{background:#fef9c3!important}.qicon-mint{background:#ccfbf1!important}
 
 .qicon-img{object-fit:contain}footer a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+/* Saldo=dompet, tanggal=kalender-jam; submenu tanpa ikon (Lei 29/12/2026). */
+.saldo-icon{width:40px;height:40px;flex:0 0 40px;display:inline-grid;vertical-align:middle;margin-right:8px}
+.fund-balance small,.qurban-cash-headline small{display:flex;align-items:center}
+.calendar-summary .saldo-icon,.event-detail-time .saldo-icon{margin-right:6px}
+.quick-grid .saldo-icon,#menu-results .saldo-icon{margin-right:0}
+.bottom-nav-icon{width:22px;height:22px;display:block;margin:0 auto}
