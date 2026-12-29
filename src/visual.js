@@ -91,8 +91,8 @@
       if (!stats) { stats = document.createElement('div'); stats.className='stats'; $('.module-tabs')?.before(stats); }
       if (stats) {
         stats.classList.add('qurban-five');
-        const card = (icon,label,value,sub) => `<div class="stat qurban-stat"><span class="stat-icon">${svgIcon(icon)}</span><div><small>${label}</small><h3>${value}</h3><small>${sub}</small></div></div>`;
-        stats.innerHTML = card('kambing','Kambing',`${c.kambing} <em>ekor</em>`,'Shohibul kambing') + card('qurban','Sapi Rombongan',`${c.sapi_patungan} <em>ekor</em>`,'Kelompok maks. 7 peserta') + card('qurban','Sapi Pribadi',`${c.sapi_pribadi} <em>ekor</em>`,'Pemilik perorangan') + card('keuangan','Perolehan Uang Qurban',moneyShort(v.qIn),money(v.qIn)+' · total penerimaan') + card('keuangan','Saldo',moneyShort(v.qIn-v.qOut),money(v.qIn-v.qOut)+' · siap disalurkan');
+        const card = (icon,label,value,sub,tile) => `<div class="stat qurban-stat"><span class="stat-icon qicon-tile ${tile}"><img class="qicon-img" src="icons/qurban/${icon}.svg" width="26" height="26" alt="" loading="lazy"></span><div><small>${label}</small><h3>${value}</h3><small>${sub}</small></div></div>`;
+        stats.innerHTML = card('kambing','Kambing',`${c.kambing} <em>ekor</em>`,'Shohibul kambing','qicon-amber') + card('sapi','Sapi Rombongan',`${c.sapi_patungan} <em>ekor</em>`,'Kelompok maks. 7 peserta','qicon-biru') + card('sapi','Sapi Pribadi',`${c.sapi_pribadi} <em>ekor</em>`,'Pemilik perorangan','qicon-hijau') + card('uang','Perolehan Uang Qurban',moneyShort(v.qIn),money(v.qIn)+' · total penerimaan','qicon-emas') + card('dompet','Saldo',moneyShort(v.qIn-v.qOut),money(v.qIn-v.qOut)+' · siap disalurkan','qicon-mint');
       }
     }
   }

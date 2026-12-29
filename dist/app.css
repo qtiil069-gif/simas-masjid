@@ -5123,3 +5123,9 @@ button:active { transform: translateY(1px); }
 #main[data-page="keuangan"] .stat-icon { background: var(--aksen-kas-lembut); color: var(--aksen-kas); }
 #main[data-page="zakat"] .stat-icon { background: var(--aksen-zakat-lembut); color: var(--aksen-zakat); }
 #main[data-page="qurban"] .stat-icon { background: var(--aksen-qurban-lembut); color: var(--aksen-qurban); }
+
+/* Ikon Flat Iconify Fluent Emoji bagian Qurban (29/12/2026). */
+.qicon-tile{border-radius:14px!important;display:grid;place-items:center}
+.qicon-img{width:26px;height:26px;display:block}
+.qicon-amber{background:#fef3c7!important}.qicon-biru{background:#e0f2fe!important}
+.qicon-hijau{background:#dcfce7!important}.qicon-emas{background:#fef9c3!important}.qicon-mint{background:#ccfbf1!important}
