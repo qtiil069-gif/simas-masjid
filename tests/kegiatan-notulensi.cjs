@@ -34,6 +34,15 @@ const assert = require('assert/strict');
   doc.querySelector('#module-xlsx').click();
   assert.match(doc.querySelector('#ui-dialog').textContent, /Ekspor Notulensi Rapat/);
   doc.querySelector('#ui-dialog').close();
+  // Takmir read-only: daftar terbaca, tombol tambah/impor/edit/hapus tidak tampil
+  api.setRole('takmir');
+  api.setPage('notulensi');
+  assert.match(doc.querySelector('#module-list').textContent, /Rapat Ta’mir Desember/);
+  assert.equal(doc.querySelector('#minutes-add'), null);
+  assert.equal(doc.querySelector('#minutes-import'), null);
+  assert.equal(doc.querySelector('[data-minutes-edit]'), null);
+  assert.equal(doc.querySelector('[data-delete="meeting_minutes"]'), null);
+  api.setRole('admin');
   // Menu lain tidak rusak
   api.setPage('zakat');
   assert.deepEqual([...doc.querySelectorAll('[data-tab]')].map(b => b.textContent),

@@ -13,7 +13,8 @@
   };
   const statusLabels = { rencana: 'Rencana', berlangsung: 'Berlangsung', selesai: 'Selesai' };
   let horizonFilter = '';
-  const canEditMinutes = () => ['admin', 'bendahara', 'takmir'].includes(role) && !moduleError;
+  // Takmir read-only di notulensi (keputusan Lei 30/12/2026); tulis hanya admin+bendahara.
+  const canEditMinutes = () => ['admin', 'bendahara'].includes(role) && !moduleError;
   const minutesRows = () =>
     [...(db.meeting_minutes || [])].sort((a, b) =>
       String(b.meeting_date).localeCompare(String(a.meeting_date)),
@@ -121,7 +122,7 @@
       (!allowedModule()
         ? '<div class="panel empty">Notulensi rapat hanya dapat diakses oleh admin, bendahara, dan takmir.</div>'
         : `<div class="stats">${stat('Total notulensi', rows.length, 'Seluruh arsip rapat', '▤')}${stat('Rapat tahun ' + year, rows.filter((r) => String(r.meeting_date).startsWith(String(year))).length, 'Tercatat tahun ini', '▦')}${stat('Ada tindak lanjut', rows.filter((r) => (r.follow_up || '').trim()).length, 'Notulensi dengan tindak lanjut', '✓')}</div>` +
-          `<section class="panel"><div class="panel-head"><div><h3>Daftar Notulensi Rapat</h3><p>Terbaru di atas · klik Edit untuk koreksi</p></div>${canEditMinutes() ? '<button class="primary" id="minutes-add">＋ Tambah notulensi</button>' : ''}</div>` +
+          `<section class="panel"><div class="panel-head"><div><h3>Daftar Notulensi Rapat</h3><p>Terbaru di atas${canEditMinutes() ? ' · klik Edit untuk koreksi' : ' · akses baca untuk takmir'}</p></div>${canEditMinutes() ? '<button class="primary" id="minutes-add">＋ Tambah notulensi</button>' : ''}</div>` +
           `<div class="toolbar"><input id="module-search" aria-label="Cari notulensi" placeholder="Cari judul, pimpinan, peserta, keputusan…"><button class="secondary" id="module-xlsx">Ekspor ▾</button><button class="secondary" id="minutes-template">↓ Unduh Template</button>${canEditMinutes() ? '<button class="secondary" id="minutes-import">↑ Impor Excel</button>' : ''}</div><div id="module-list"></div></section>` +
           '<div class="note">Tindak lanjut tuliskan siapa mengerjakan apa dan batas waktunya, supaya mudah dipantau pada rapat berikutnya.</div>')
     );
@@ -150,7 +151,7 @@
   }
 
   function minutesForm(id) {
-    if (!canEditMinutes()) return toast('Hanya admin, bendahara, dan takmir yang dapat mengubah notulensi.');
+    if (!canEditMinutes()) return toast('Hanya admin dan bendahara yang dapat mengubah notulensi.');
     const r = (db.meeting_minutes || []).find((x) => x.id === id) || {};
     const area = (name, label, value, rows) =>
       `<label>${label}<textarea name="${name}" rows="${rows}">${esc(value || '')}</textarea></label>`;
