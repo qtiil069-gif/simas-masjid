@@ -161,7 +161,11 @@ sebelum teksnya sempit.
 - Ikon kategori asnab per kategori, bukan per urutan.
 - Emoji dilarang sebagai ikon antarmuka. Ikon tidak boleh menutupi teks.
 - Foto avatar pengurus dan foto kegiatan adalah foto sungguhan/sampel yang bisa
-  diganti Lei di Pengaturan → Foto tampilan.
+  diganti Lei di Pengaturan → Foto tampilan. Sejak 30/12/2026 foto yang diganti
+  admin/bendahara tersimpan bersama di bucket privat Supabase Storage
+  `simas-photos` (`<mosque_id>/avatar.jpg` + `kegiatan.jpg`, baca anggota
+  masjid, tulis admin/bendahara) dan tampil juga di Android; tanpa foto
+  bersama, urutan fallback localStorage perangkat lalu foto sampel.
 
 ## 5. Gerak dan performa
 
